@@ -1,1344 +1,1349 @@
 {
-  "shows": [
-    {
-      "date": "2026-11-17",
-      "title": "Super-Most-Fantastic-Blues-N-Such Jam",
-      "venue": "Café Negril, New Orleans",
-      "with": "John Lisi & Delta Funk",
-      "video": "1FKCS_flkqw",
-      "audio": "negril_20261117_blues",
-      "clip": {
-        "src": "assets/video_20261117_negril.mp4",
-        "poster": "assets/photo_20261117_negril.jpg",
-        "caption": "Where Do We Go / New Direction (Live at Café Negril, 2:39)",
-        "audioTracks": [
-          {
-            "id": "stream",
-            "label": "House Stream",
-            "src": "",
-            "offset": 0
-          },
-          {
-            "id": "room",
-            "label": "Room Mic (Phone)",
-            "src": "assets/audio/negril_20261117_room_set.m4a",
-            "offset": 361.562
-          },
-          {
-            "id": "dual",
-            "label": "Dual Mix",
-            "src": "assets/audio/negril_20261117_blues_set.m4a",
-            "offset": 361.556
-          }
-        ]
-      }
-    },
-    {
-      "date": "2026-11-09",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-11-03",
-      "title": "Songwriter Nights",
-      "venue": "The Nick",
-      "with": "Blair Duluoz, Guntram",
-      "link": "https://www.facebook.com/events/2059285578058333/",
-      "linkText": "Event page"
-    },
-    {
-      "date": "2026-11-02",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-10-26",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick",
-      "with": "Gatsby"
-    },
-    {
-      "date": "2026-10-19",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-10-13",
-      "title": "Songwriter Nights",
-      "venue": "Dave's Pub",
-      "with": "Guntram & The Firefly Weather, Blair Duluoz, Slap Out!",
-      "note": "Moved from The Nick to Dave's on short notice.",
-      "link": "https://www.instagram.com/p/DeckFCDhmEW/",
-      "linkText": "Instagram post"
-    },
-    {
-      "date": "2026-09-28",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-09-21",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-09-14",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-09-10",
-      "title": "Songwriter Nights",
-      "venue": "True Story Brewing Co.",
-      "with": "Guntram, Nick T., Kenan Blair, George Scherer, Michael Bush, Music Married, Gatsby",
-      "link": "https://www.instagram.com/p/Dc1ZHHONqHN/",
-      "linkText": "Instagram post"
-    },
-    {
-      "date": "2026-09-07",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-09-01",
-      "title": "Songwriter Nights",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-08-25",
-      "title": "Songwriter Nights",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-08-17",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-08-10",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-07-28",
-      "title": "Songwriter Nights",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-07-27",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick",
-      "clip": {
-        "src": "assets/live_clip.mp4",
-        "poster": "assets/live_clip.jpg",
-        "caption": "From the stage, 55 sec"
-      }
-    },
-    {
-      "date": "2026-07-14",
-      "title": "Songwriter Nights",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-07-13",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-07-06",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-06-30",
-      "title": "Songwriter Nights",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-06-29",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-06-23",
-      "title": "Songwriter Nights",
-      "venue": "The Nick",
-      "note": "Surprise 9:30 PM set."
-    },
-    {
-      "date": "2026-06-22",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-06-15",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-06-11",
-      "title": "True Story Songwriter Nights",
-      "venue": "True Story Brewing Co.",
-      "with": "Guntram Anderlik, Bradley Bell, Craig McRee, Cooper Green, Skylar Phillips, Leesus Cries, Slap Out"
-    },
-    {
-      "date": "2026-06-09",
-      "title": "Songwriter Nights",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-06-01",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick",
-      "with": "Guntram Anderlik"
-    },
-    {
-      "date": "2026-05-05",
-      "title": "Songwriter Nights",
-      "venue": "The Nick",
-      "with": "George Scherer, E. Bailey, Guntram Anderlik",
-      "note": "Rest Easy Nathan tribute night."
-    },
-    {
-      "date": "2026-04-27",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-04-23",
-      "title": "Open mic",
-      "venue": "Voodoo Lounge, Huntsville"
-    },
-    {
-      "date": "2026-04-20",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-04-12",
-      "title": "Blues jam",
-      "venue": "Voodoo Lounge, Huntsville"
-    },
-    {
-      "date": "2026-04-06",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-03-30",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-03-26",
-      "title": "Open mic",
-      "venue": "Voodoo Lounge, Huntsville"
-    },
-    {
-      "date": "2026-03-24",
-      "title": "Songwriter Nights",
-      "venue": "The Nick",
-      "with": "Guntram Anderlik"
-    },
-    {
-      "date": "2026-02-17",
-      "title": "Songwriter Nights",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-02-02",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2026-01-27",
-      "title": "Songwriter Nights",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2025-12-04",
-      "title": "Open mic",
-      "venue": "Voodoo Lounge, Huntsville"
-    },
-    {
-      "date": "2025-12-02",
-      "title": "December jam",
-      "venue": "Dave's Pub"
-    },
-    {
-      "date": "2025-11-27",
-      "title": "Open mic",
-      "venue": "Voodoo Lounge, Huntsville"
-    },
-    {
-      "date": "2025-11-23",
-      "title": "Blues jam",
-      "venue": "Voodoo Lounge, Huntsville"
-    },
-    {
-      "date": "2025-11-11",
-      "title": "Songwriter Nights",
-      "venue": "The Nick",
-      "video": "RE_9SyZ0PFE"
-    },
-    {
-      "date": "2025-11-04",
-      "title": "Jam night",
-      "venue": "Dave's Pub"
-    },
-    {
-      "date": "2025-10-27",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2025-10-14",
-      "title": "Songwriter Nights",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2025-10-13",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick",
-      "note": "Open mic duo percussion & vocal set."
-    },
-    {
-      "date": "2025-09-30",
-      "title": "Songwriter Nights",
-      "venue": "The Nick",
-      "with": "Gatsby"
-    },
-    {
-      "date": "2025-09-01",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2025-08-25",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2025-08-12",
-      "title": "Songwriter Nights",
-      "venue": "The Nick",
-      "note": "8:20 PM set.",
-      "with": "Bradley Bell, Andrew Bobulinski, Kurt & Rad",
-      "gallery": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/august122025/",
-      "galleryText": "Photo gallery · ReBe Loves"
-    },
-    {
-      "date": "2025-08-11",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2025-08-04",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2025-07-01",
-      "title": "Songwriter Nights",
-      "venue": "The Nick",
-      "clip": {
-        "src": "assets/video_20250701.mp4",
-        "poster": "assets/thumbs/video_20250701.jpg",
-        "caption": "From the stage, 5 min"
-      },
-      "with": "Anthony Nelson & Guntram Anderlik",
-      "gallery": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/july12025/",
-      "galleryText": "Photo gallery · ReBe Loves"
-    },
-    {
-      "date": "2025-06-02",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2025-05-20",
-      "title": "Songwriter Nights",
-      "venue": "The Nick",
-      "with": "Titus Bozeman Band",
-      "note": "Third billed set.",
-      "gallery": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/may2020251/",
-      "galleryText": "Photo gallery · ReBe Loves"
-    },
-    {
-      "date": "2025-05-19",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick",
-      "gallery": "https://shoprebeloves.pixieset.com/birminghambandstandsthenick/",
-      "galleryText": "Photo gallery · ReBe Loves"
-    },
-    {
-      "date": "2025-05-12",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2025-05-08",
-      "title": "Songwriter Nights",
-      "venue": "True Story Brewing Co.",
-      "with": "Bradley Bell, Andrew Bobulinski, Guntram Anderlik & Todd Simpson",
-      "note": "Second billed set.",
-      "gallery": "https://shoprebeloves.pixieset.com/songwritersnightstruestory/may82025/",
-      "galleryText": "Photo gallery · ReBe Loves"
-    },
-    {
-      "date": "2025-05-05",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2025-04-28",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick",
-      "note": "10:00 PM set."
-    },
-    {
-      "date": "2025-04-15",
-      "title": "Songwriter Nights",
-      "venue": "The Nick",
-      "with": "Todd Simpson, Guntram Anderlik, Kurt & Rad",
-      "note": "First billed set.",
-      "gallery": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/april152025/",
-      "galleryText": "Photo gallery · ReBe Loves"
-    },
-    {
-      "date": "2025-04-07",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2025-02-11",
-      "title": "Songwriter Nights",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2025-02-06",
-      "title": "Open mic",
-      "venue": "Voodoo Lounge, Huntsville"
-    },
-    {
-      "date": "2025-01-27",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2024-09-23",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2024-08-05",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2024-07-22",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick",
-      "note": "8:40 PM set."
-    },
-    {
-      "date": "2024-07-15",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick",
-      "note": "Live duo set at Birmingham Bandstand."
-    },
-    {
-      "date": "2024-06-17",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2023-03-20",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick",
-      "note": "Early open mic set."
-    },
-    {
-      "date": "2023-02-06",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick"
-    },
-    {
-      "date": "2023-01-23",
-      "title": "Birmingham Bandstand",
-      "venue": "The Nick",
-      "note": "Earliest open mic on record."
-    }
-  ],
-  "videos": [
-    {
-      "src": "assets/video_20261117_negril.mp4",
-      "id": "1FKCS_flkqw",
-      "date": "2026-11-17",
-      "title": "Where Do We Go (Café Negril Blues Jam)",
-      "poster": "assets/photo_20261117_negril.jpg",
-      "audioTracks": [
+    "shows": [
         {
-          "id": "stream",
-          "label": "House Stream",
-          "src": "",
-          "offset": 0
+            "date": "2026-11-17",
+            "title": "Super-Most-Fantastic-Blues-N-Such Jam",
+            "venue": "Café Negril, New Orleans",
+            "with": "John Lisi & Delta Funk",
+            "video": "1FKCS_flkqw",
+            "audio": "negril_20261117_blues",
+            "clip": {
+                "src": "assets/video_20261117_negril.mp4",
+                "poster": "assets/photo_20261117_negril.jpg",
+                "caption": "Where Do We Go / New Direction (Live at Café Negril, 2:39)",
+                "audioTracks": [
+                    {
+                        "id": "stream",
+                        "label": "House Stream",
+                        "src": "",
+                        "offset": 0
+                    },
+                    {
+                        "id": "room",
+                        "label": "Room Mic (Phone)",
+                        "src": "assets/audio/negril_20261117_room_set.m4a",
+                        "offset": 361.562
+                    },
+                    {
+                        "id": "dual",
+                        "label": "Dual Mix",
+                        "src": "assets/audio/negril_20261117_blues_set.m4a",
+                        "offset": 361.556
+                    }
+                ]
+            }
         },
         {
-          "id": "room",
-          "label": "Room Mic (Phone)",
-          "src": "assets/audio/negril_20261117_room_set.m4a",
-          "offset": 361.562
+            "date": "2026-11-09",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
         },
         {
-          "id": "dual",
-          "label": "Dual Mix",
-          "src": "assets/audio/negril_20261117_blues_set.m4a",
-          "offset": 361.556
+            "date": "2026-11-03",
+            "title": "Songwriter Nights",
+            "venue": "The Nick",
+            "with": "Blair Duluoz, Guntram",
+            "link": "https://www.facebook.com/events/2059285578058333/",
+            "linkText": "Event page"
+        },
+        {
+            "date": "2026-11-02",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-10-26",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick",
+            "with": "Gatsby"
+        },
+        {
+            "date": "2026-10-19",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-10-13",
+            "title": "Songwriter Nights",
+            "venue": "Dave's Pub",
+            "with": "Guntram & The Firefly Weather, Blair Duluoz, Slap Out!",
+            "note": "Moved from The Nick to Dave's on short notice.",
+            "link": "https://www.instagram.com/p/DeckFCDhmEW/",
+            "linkText": "Instagram post"
+        },
+        {
+            "date": "2026-09-28",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-09-21",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-09-14",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-09-10",
+            "title": "Songwriter Nights",
+            "venue": "True Story Brewing Co.",
+            "with": "Guntram, Nick T., Kenan Blair, George Scherer, Michael Bush, Music Married, Gatsby",
+            "link": "https://www.instagram.com/p/Dc1ZHHONqHN/",
+            "linkText": "Instagram post"
+        },
+        {
+            "date": "2026-09-07",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-09-01",
+            "title": "Songwriter Nights",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-08-25",
+            "title": "Songwriter Nights",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-08-17",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-08-10",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-07-28",
+            "title": "Songwriter Nights",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-07-27",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick",
+            "clip": {
+                "src": "assets/live_clip.mp4",
+                "poster": "assets/live_clip.jpg",
+                "caption": "From the stage, 55 sec"
+            }
+        },
+        {
+            "date": "2026-07-14",
+            "title": "Songwriter Nights",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-07-13",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-07-06",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-06-30",
+            "title": "Songwriter Nights",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-06-29",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-06-23",
+            "title": "Songwriter Nights",
+            "venue": "The Nick",
+            "note": "Surprise 9:30 PM set."
+        },
+        {
+            "date": "2026-06-22",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-06-15",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-06-11",
+            "title": "True Story Songwriter Nights",
+            "venue": "True Story Brewing Co.",
+            "with": "Guntram Anderlik, Bradley Bell, Craig McRee, Cooper Green, Skylar Phillips, Leesus Cries, Slap Out"
+        },
+        {
+            "date": "2026-06-09",
+            "title": "Songwriter Nights",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-06-01",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick",
+            "with": "Guntram Anderlik"
+        },
+        {
+            "date": "2026-05-05",
+            "title": "Songwriter Nights",
+            "venue": "The Nick",
+            "with": "George Scherer, E. Bailey, Guntram Anderlik",
+            "note": "Rest Easy Nathan tribute night."
+        },
+        {
+            "date": "2026-04-27",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-04-23",
+            "title": "Open mic",
+            "venue": "Voodoo Lounge, Huntsville"
+        },
+        {
+            "date": "2026-04-20",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-04-12",
+            "title": "Blues jam",
+            "venue": "Voodoo Lounge, Huntsville"
+        },
+        {
+            "date": "2026-04-06",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-03-30",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-03-26",
+            "title": "Open mic",
+            "venue": "Voodoo Lounge, Huntsville"
+        },
+        {
+            "date": "2026-03-24",
+            "title": "Songwriter Nights",
+            "venue": "The Nick",
+            "with": "Guntram Anderlik"
+        },
+        {
+            "date": "2026-02-17",
+            "title": "Songwriter Nights",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-02-02",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-01-27",
+            "title": "Songwriter Nights",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2025-12-04",
+            "title": "Open mic",
+            "venue": "Voodoo Lounge, Huntsville"
+        },
+        {
+            "date": "2025-12-02",
+            "title": "December jam",
+            "venue": "Dave's Pub"
+        },
+        {
+            "date": "2025-11-27",
+            "title": "Open mic",
+            "venue": "Voodoo Lounge, Huntsville"
+        },
+        {
+            "date": "2025-11-23",
+            "title": "Blues jam",
+            "venue": "Voodoo Lounge, Huntsville"
+        },
+        {
+            "date": "2025-11-11",
+            "title": "Songwriter Nights",
+            "venue": "The Nick",
+            "video": "RE_9SyZ0PFE"
+        },
+        {
+            "date": "2025-11-04",
+            "title": "Jam night",
+            "venue": "Dave's Pub"
+        },
+        {
+            "date": "2025-10-27",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2025-10-14",
+            "title": "Songwriter Nights",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2025-10-13",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick",
+            "note": "Open mic duo percussion & vocal set."
+        },
+        {
+            "date": "2025-09-30",
+            "title": "Songwriter Nights",
+            "venue": "The Nick",
+            "with": "Gatsby"
+        },
+        {
+            "date": "2025-09-01",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2025-08-25",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2025-08-12",
+            "title": "Songwriter Nights",
+            "venue": "The Nick",
+            "note": "8:20 PM set.",
+            "with": "Bradley Bell, Andrew Bobulinski, Kurt & Rad",
+            "gallery": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/august122025/",
+            "galleryText": "Photo gallery · ReBe Loves"
+        },
+        {
+            "date": "2025-08-11",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2025-08-04",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2025-07-01",
+            "title": "Songwriter Nights",
+            "venue": "The Nick",
+            "clip": {
+                "src": "assets/video_20250701.mp4",
+                "poster": "assets/thumbs/video_20250701.jpg",
+                "caption": "From the stage, 5 min"
+            },
+            "with": "Anthony Nelson & Guntram Anderlik",
+            "gallery": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/july12025/",
+            "galleryText": "Photo gallery · ReBe Loves"
+        },
+        {
+            "date": "2025-06-02",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2025-05-20",
+            "title": "Songwriter Nights",
+            "venue": "The Nick",
+            "with": "Titus Bozeman Band",
+            "note": "Third billed set.",
+            "gallery": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/may2020251/",
+            "galleryText": "Photo gallery · ReBe Loves"
+        },
+        {
+            "date": "2025-05-19",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick",
+            "gallery": "https://shoprebeloves.pixieset.com/birminghambandstandsthenick/",
+            "galleryText": "Photo gallery · ReBe Loves"
+        },
+        {
+            "date": "2025-05-12",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2025-05-08",
+            "title": "Songwriter Nights",
+            "venue": "True Story Brewing Co.",
+            "with": "Bradley Bell, Andrew Bobulinski, Guntram Anderlik & Todd Simpson",
+            "note": "Second billed set.",
+            "gallery": "https://shoprebeloves.pixieset.com/songwritersnightstruestory/may82025/",
+            "galleryText": "Photo gallery · ReBe Loves"
+        },
+        {
+            "date": "2025-05-05",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2025-04-28",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick",
+            "note": "10:00 PM set."
+        },
+        {
+            "date": "2025-04-15",
+            "title": "Songwriter Nights",
+            "venue": "The Nick",
+            "with": "Todd Simpson, Guntram Anderlik, Kurt & Rad",
+            "note": "First billed set.",
+            "gallery": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/april152025/",
+            "galleryText": "Photo gallery · ReBe Loves"
+        },
+        {
+            "date": "2025-04-07",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2025-02-11",
+            "title": "Songwriter Nights",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2025-02-06",
+            "title": "Open mic",
+            "venue": "Voodoo Lounge, Huntsville"
+        },
+        {
+            "date": "2025-01-27",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2024-09-23",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2024-08-05",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2024-07-22",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick",
+            "note": "8:40 PM set."
+        },
+        {
+            "date": "2024-07-15",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick",
+            "note": "Live duo set at Birmingham Bandstand."
+        },
+        {
+            "date": "2024-06-17",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2023-03-20",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick",
+            "note": "Early open mic set."
+        },
+        {
+            "date": "2023-02-06",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2023-01-23",
+            "title": "Birmingham Bandstand",
+            "venue": "The Nick",
+            "note": "Earliest open mic on record."
         }
-      ]
-    },
-    {
-      "src": "assets/live_clip.mp4",
-      "poster": "assets/live_clip.jpg",
-      "date": "2026-07-27",
-      "title": "Birmingham Bandstand at The Nick"
-    },
-    {
-      "id": "RE_9SyZ0PFE",
-      "date": "2025-11-12",
-      "title": "Songwriter Nights at The Nick"
-    },
-    {
-      "src": "assets/video_20250701.mp4",
-      "poster": "assets/thumbs/video_20250701.jpg",
-      "date": "2025-07-01",
-      "title": "Songwriter Nights at The Nick (5 min)"
-    },
-    {
-      "id": "XOd7uAHNCzw",
-      "date": "2025-06-19",
-      "title": "Too Hard (On Ourselves)"
-    },
-    {
-      "id": "BalaciICTr8",
-      "date": "2025-06-19",
-      "title": "Elements of Loneliness"
-    },
-    {
-      "id": "C9v_wpbpG_M",
-      "date": "2025-06-14",
-      "title": "Freestyle Friday Livestream"
-    },
-    {
-      "id": "c-oD0slTiN4",
-      "date": "2025-03-21",
-      "title": "John Polar Live Stream"
-    }
-  ],
-  "media": [
-    {
-      "src": "assets/photo_20261117_negril.jpg",
-      "thumb": "assets/thumbs/photo_20261117_negril.jpg",
-      "date": "2026-11-17",
-      "caption": "John Polar fronting the Tuesday blues jam at Café Negril in New Orleans",
-      "alt": "John Polar performing live on stage at Café Negril on Frenchmen Street in New Orleans with John Lisi & Delta Funk"
-    },
-    {
-      "src": "assets/photo_rebe_20260628.jpg",
-      "thumb": "assets/thumbs/photo_rebe_20260628.jpg",
-      "alt": "John Polar on stage in a fedora, singing into a mic under orange and teal lights",
-      "caption": "Live at The Nick",
-      "credit": "@through_rebeseyes",
-      "creditUrl": "https://shoprebeloves.pixieset.com/birminghambandstandsthenick/"
-    },
-    {
-      "src": "assets/photo_20261101_woods.jpg",
-      "thumb": "assets/thumbs/photo_20261101_woods.jpg",
-      "date": "2026-11-03",
-      "alt": "John Polar in the woods wearing a straw fedora with a wooden birdhouse balanced on top and a finger held to his lips",
-      "caption": "Nov 2026"
-    },
-    {
-      "src": "assets/flyer_20261103.jpg",
-      "thumb": "assets/thumbs/flyer_20261103.jpg",
-      "date": "2026-11-03",
-      "alt": "Flyer: Birmingham Songwriter Nights at The Nick featuring Blair Duluoz, with openers Guntram and John Polar. Tuesday, November 3, 7–10 PM, $10, 21+. 2514 10th Ave. S., Birmingham, AL",
-      "caption": "The Nick, Nov 3, 2026"
-    },
-    {
-      "src": "assets/flyer_20261013.jpg",
-      "thumb": "assets/thumbs/flyer_20261013.jpg",
-      "date": "2026-10-13",
-      "alt": "Flyer: Listening Tree Corp. presents Birmingham Songwriter's Night at Dave's Pub, Tuesday Oct 13, 8–10 PM, featuring Guntram & The Firefly Weather, John Polar, Blair Duluoz, Slap Out!",
-      "caption": "Dave's Pub, Oct 13, 2026"
-    },
-    {
-      "src": "assets/flyer_20260910.jpg",
-      "thumb": "assets/thumbs/flyer_20260910.jpg",
-      "date": "2026-09-10",
-      "alt": "Flyer: Birmingham Songwriter Nights at True Story Brewing, Thursday, September 10th, 7–11 PM, featuring Guntram, Nick T., Kenan Blair, George Scherer, Michael Bush, John Polar, Music Married, Gatsby",
-      "caption": "True Story Brewing, Sept 10, 2026"
-    },
-    {
-      "src": "assets/live_clip.jpg",
-      "thumb": "assets/thumbs/live_clip.jpg",
-      "date": "2026-07-27",
-      "alt": "John Polar at the mic under red stage light at The Nick",
-      "caption": "The Nick, July 27, 2026"
-    },
-    {
-      "src": "assets/photo_20260607.jpg",
-      "thumb": "assets/thumbs/photo_20260607.jpg",
-      "alt": "True Story Songwriter Nights flyer for June 11, 2026: Guntram Anderlik, Bradley Bell, Craig McRee, Cooper Green, John Polar, Skylar Phillips, Leesus Cries, Slap Out",
-      "caption": "True Story Brewing, June 11, 2026",
-      "date": "2026-06-11"
-    },
-    {
-      "src": "assets/photo_rebe_202605_sunglasses.jpg",
-      "thumb": "assets/thumbs/photo_rebe_202605_sunglasses.jpg",
-      "date": "2026-05-25",
-      "alt": "John Polar in a black pinstripe fedora and round dark sunglasses at the microphone at The Nick",
-      "caption": "Birmingham Bandstand at The Nick, May 2026",
-      "credit": "@through_rebeseyes",
-      "creditUrl": "https://shoprebeloves.pixieset.com/birminghambandstands2026/may/"
-    },
-    {
-      "src": "assets/photo_rebe_202605_profile.jpg",
-      "thumb": "assets/thumbs/photo_rebe_202605_profile.jpg",
-      "date": "2026-05-25",
-      "alt": "Side profile of John Polar in a black fedora under blue stage lights at The Nick",
-      "caption": "The Nick, May 2026",
-      "credit": "@through_rebeseyes",
-      "creditUrl": "https://shoprebeloves.pixieset.com/birminghambandstands2026/may/"
-    },
-    {
-      "src": "assets/photo_20260623.jpg",
-      "thumb": "assets/thumbs/photo_20260623.jpg",
-      "alt": "The Nick's marquee: Rest Easy Nathan Songwriter's Night with E. Bailey, John Polar and George Scherer",
-      "caption": "The Nick marquee, May 5, 2026",
-      "date": "2026-05-05"
-    },
-    {
-      "src": "assets/flyer_20260505.jpg",
-      "thumb": "assets/thumbs/flyer_20260505.jpg",
-      "alt": "Songwriter Nights flyer for May 5, 2026 at The Nick: George Scherer, E. Bailey, Guntram Anderlik, John Polar",
-      "caption": "The Nick, May 5, 2026",
-      "date": "2026-05-05"
-    },
-    {
-      "src": "assets/flyer_20250930.jpg",
-      "thumb": "assets/thumbs/flyer_20250930.jpg",
-      "alt": "Show flyer for September 30, 2025 at The Nick",
-      "caption": "The Nick, Sept 30, 2025",
-      "date": "2025-09-30"
-    },
-    {
-      "src": "assets/photo_rebe_20250812.jpg",
-      "thumb": "assets/thumbs/photo_rebe_20250812.jpg",
-      "date": "2025-08-12",
-      "alt": "John Polar on a barstool in a fedora with arms wide open on stage at The Nick",
-      "caption": "Songwriter Nights at The Nick, Aug 12, 2025",
-      "credit": "@through_rebeseyes",
-      "creditUrl": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/august122025/"
-    },
-    {
-      "src": "assets/photo_rebe_20250701_guitar.jpg",
-      "thumb": "assets/thumbs/photo_rebe_20250701_guitar.jpg",
-      "date": "2025-07-01",
-      "alt": "John Polar in a fedora playing acoustic guitar under blue stage lights at The Nick",
-      "caption": "Songwriter Nights at The Nick, July 1, 2025",
-      "credit": "@through_rebeseyes",
-      "creditUrl": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/july12025/"
-    },
-    {
-      "src": "assets/photo_rebe_20250701_stage.jpg",
-      "thumb": "assets/thumbs/photo_rebe_20250701_stage.jpg",
-      "date": "2025-07-01",
-      "alt": "John Polar in a fedora with arms spread wide under purple stage lights at The Nick",
-      "caption": "The Nick, July 1, 2025",
-      "credit": "@through_rebeseyes",
-      "creditUrl": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/july12025/"
-    },
-    {
-      "src": "assets/photo_20250602_guitar.jpg",
-      "thumb": "assets/thumbs/photo_20250602_guitar.jpg",
-      "date": "2025-06-02",
-      "alt": "John Polar on a stool on stage at The Nick, head bowed under a fedora, playing acoustic guitar under red stage light",
-      "caption": "The Nick, June 2, 2025"
-    },
-    {
-      "src": "assets/photo_20250602_stage.jpg",
-      "thumb": "assets/thumbs/photo_20250602_stage.jpg",
-      "date": "2025-06-02",
-      "alt": "John Polar standing at the mic in a fedora and vest under red stage light at The Nick",
-      "caption": "The Nick, June 2, 2025"
-    },
-    {
-      "src": "assets/flyer_20250520.jpg",
-      "thumb": "assets/thumbs/flyer_20250520.jpg",
-      "alt": "Show flyer for May 20, 2025 at The Nick",
-      "caption": "The Nick, May 20, 2025",
-      "date": "2025-05-20"
-    },
-    {
-      "src": "assets/photo_rebe_20250520_keys.jpg",
-      "thumb": "assets/thumbs/photo_rebe_20250520_keys.jpg",
-      "date": "2025-05-20",
-      "alt": "John Polar in a white fedora and dark blazer sitting at his keyboard setup at The Nick",
-      "caption": "Songwriter Nights at The Nick, May 20, 2025",
-      "credit": "@through_rebeseyes",
-      "creditUrl": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/may2020251/"
-    },
-    {
-      "src": "assets/photo_rebe_20250519_shadow.jpg",
-      "thumb": "assets/thumbs/photo_rebe_20250519_shadow.jpg",
-      "date": "2025-05-19",
-      "alt": "John Polar in silhouette under a fedora brim with a cyan spotlight beam and amber stage lights at The Nick",
-      "caption": "Birmingham Bandstand at The Nick, May 19, 2025",
-      "credit": "@through_rebeseyes",
-      "creditUrl": "https://shoprebeloves.pixieset.com/birminghambandstandsthenick/"
-    },
-    {
-      "src": "assets/flyer_20250508.jpg",
-      "thumb": "assets/thumbs/flyer_20250508.jpg",
-      "alt": "Show flyer for May 8, 2025 at True Story Brewing Co.",
-      "caption": "True Story Brewing, May 8, 2025",
-      "date": "2025-05-08"
-    },
-    {
-      "src": "assets/photo_rebe_20250508_duet.jpg",
-      "thumb": "assets/thumbs/photo_rebe_20250508_duet.jpg",
-      "date": "2025-05-08",
-      "alt": "John Polar singing on stage alongside an acoustic guitarist at True Story Brewing",
-      "caption": "Songwriter Nights at True Story Brewing, May 8, 2025",
-      "credit": "@through_rebeseyes",
-      "creditUrl": "https://shoprebeloves.pixieset.com/songwritersnightstruestory/may82025/"
-    },
-    {
-      "src": "assets/flyer_20250415.png",
-      "thumb": "assets/thumbs/flyer_20250415.jpg",
-      "alt": "Show flyer for April 15, 2025 at The Nick",
-      "caption": "The Nick, April 15, 2025",
-      "date": "2025-04-15"
-    },
-    {
-      "src": "assets/photo_rebe_20250415_keys.jpg",
-      "thumb": "assets/thumbs/photo_rebe_20250415_keys.jpg",
-      "date": "2025-04-15",
-      "alt": "John Polar playing an Alesis V49 keyboard on stage at The Nick",
-      "caption": "Songwriter Nights at The Nick, April 15, 2025",
-      "credit": "@through_rebeseyes",
-      "creditUrl": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/april152025/"
-    }
-  ],
-  "audio": [
-    {
-      "id": "negril_20261117_blues",
-      "title": "Where Do We Go / New Direction (New Orleans Blues Jam)",
-      "date": "2026-11-17",
-      "venue": "Café Negril, New Orleans",
-      "setSrc": "assets/audio/negril_20261117_blues_set.m4a",
-      "previewSrc": "assets/audio/negril_20261117_blues_preview.m4a",
-      "duration": 520,
-      "previewDuration": 45,
-      "markers": [
+    ],
+    "videos": [
         {
-          "time": 0,
-          "label": "Song 1: Opening Groove (Room Mic)",
-          "note": "Drums and bass lock in on Frenchmen St — John Polar steps up with Delta Funk (Room Mic perspective)."
+            "id": "mIgzwI0Mg6A",
+            "date": "2026-12-13",
+            "title": "The Edge of Tomorrow • 05.18.26"
         },
         {
-          "time": 114,
-          "label": "When You Wake Up (Theme)",
-          "note": "When you wake up and you don't know where you're going — choose a direction, find your way."
+            "src": "assets/video_20261117_negril.mp4",
+            "id": "1FKCS_flkqw",
+            "date": "2026-11-17",
+            "title": "Where Do We Go (Café Negril Blues Jam)",
+            "poster": "assets/photo_20261117_negril.jpg",
+            "audioTracks": [
+                {
+                    "id": "stream",
+                    "label": "House Stream",
+                    "src": "",
+                    "offset": 0
+                },
+                {
+                    "id": "room",
+                    "label": "Room Mic (Phone)",
+                    "src": "assets/audio/negril_20261117_room_set.m4a",
+                    "offset": 361.562
+                },
+                {
+                    "id": "dual",
+                    "label": "Dual Mix",
+                    "src": "assets/audio/negril_20261117_blues_set.m4a",
+                    "offset": 361.556
+                }
+            ]
         },
         {
-          "time": 214,
-          "label": "Horn & Band Breakdown",
-          "note": "Brass and keys stretch out over the funk pocket before the vocal return."
+            "src": "assets/live_clip.mp4",
+            "poster": "assets/live_clip.jpg",
+            "date": "2026-07-27",
+            "title": "Birmingham Bandstand at The Nick"
         },
         {
-          "time": 244,
-          "label": "Where Do We Go (Climax)",
-          "note": "Full vocal climb riding the horn section into the Song 1 finale."
+            "id": "RE_9SyZ0PFE",
+            "date": "2025-11-12",
+            "title": "Songwriter Nights at The Nick"
         },
         {
-          "time": 272,
-          "label": "Encore Call (John from Alabama)",
-          "note": "Crowd cheers and the host calls for a second freestyle tune."
+            "src": "assets/video_20250701.mp4",
+            "poster": "assets/thumbs/video_20250701.jpg",
+            "date": "2025-07-01",
+            "title": "Songwriter Nights at The Nick (5 min)"
         },
         {
-          "time": 296,
-          "label": "Song 2: Heavy Blues-Funk Riff",
-          "note": "The band drops a psychedelic blues riff — shifting gears into Song 2."
+            "id": "XOd7uAHNCzw",
+            "date": "2025-06-19",
+            "title": "Too Hard (On Ourselves)"
         },
         {
-          "time": 362,
-          "label": "New Direction (House Stream Joins)",
-          "note": "The Café Negril livestream feed kicks in here — switch perspectives above to A/B Room Mic vs House Stream."
+            "id": "BalaciICTr8",
+            "date": "2025-06-19",
+            "title": "Elements of Loneliness"
         },
         {
-          "time": 456,
-          "label": "Vocal Climb & Final Groove",
-          "note": "Leaning into full vocal resonance with the house band through the closing stretch."
+            "id": "C9v_wpbpG_M",
+            "date": "2025-06-14",
+            "title": "Freestyle Friday Livestream"
         },
         {
-          "time": 512,
-          "label": "Final Chord & Stage Sign-Off",
-          "note": "Big closing chord, warm New Orleans crowd reaction, and stage sign-off."
+            "id": "c-oD0slTiN4",
+            "date": "2025-03-21",
+            "title": "John Polar Live Stream"
         }
-      ],
-      "perspectives": [
+    ],
+    "media": [
         {
-          "id": "dual",
-          "label": "Dual Mix",
-          "icon": "fa-layer-group",
-          "desc": "Room mic (0:00) transitioning into stereo house stream (6:02)",
-          "src": "assets/audio/negril_20261117_blues_set.m4a",
-          "duration": 520,
-          "offset": 0
+            "src": "assets/photo_20261117_negril.jpg",
+            "thumb": "assets/thumbs/photo_20261117_negril.jpg",
+            "date": "2026-11-17",
+            "caption": "John Polar fronting the Tuesday blues jam at Café Negril in New Orleans",
+            "alt": "John Polar performing live on stage at Café Negril on Frenchmen Street in New Orleans with John Lisi & Delta Funk"
         },
         {
-          "id": "room",
-          "label": "Room Mic",
-          "icon": "fa-microphone-lines",
-          "desc": "Full 2-song floor recording — warm crowd & upfront vocals",
-          "src": "assets/audio/negril_20261117_room_set.m4a",
-          "duration": 520,
-          "offset": 0
+            "src": "assets/photo_rebe_20260628.jpg",
+            "thumb": "assets/thumbs/photo_rebe_20260628.jpg",
+            "alt": "John Polar on stage in a fedora, singing into a mic under orange and teal lights",
+            "caption": "Live at The Nick",
+            "credit": "@through_rebeseyes",
+            "creditUrl": "https://shoprebeloves.pixieset.com/birminghambandstandsthenick/"
         },
         {
-          "id": "stream",
-          "label": "House Stream",
-          "icon": "fa-tower-broadcast",
-          "desc": "Stereo Café Negril livestream feed (Song 2 finale · 2:39)",
-          "src": "assets/audio/negril_20261117_stream_set.m4a",
-          "duration": 159,
-          "offset": 361.56
+            "src": "assets/photo_20261101_woods.jpg",
+            "thumb": "assets/thumbs/photo_20261101_woods.jpg",
+            "date": "2026-11-03",
+            "alt": "John Polar in the woods wearing a straw fedora with a wooden birdhouse balanced on top and a finger held to his lips",
+            "caption": "Nov 2026"
+        },
+        {
+            "src": "assets/flyer_20261103.jpg",
+            "thumb": "assets/thumbs/flyer_20261103.jpg",
+            "date": "2026-11-03",
+            "alt": "Flyer: Birmingham Songwriter Nights at The Nick featuring Blair Duluoz, with openers Guntram and John Polar. Tuesday, November 3, 7–10 PM, $10, 21+. 2514 10th Ave. S., Birmingham, AL",
+            "caption": "The Nick, Nov 3, 2026"
+        },
+        {
+            "src": "assets/flyer_20261013.jpg",
+            "thumb": "assets/thumbs/flyer_20261013.jpg",
+            "date": "2026-10-13",
+            "alt": "Flyer: Listening Tree Corp. presents Birmingham Songwriter's Night at Dave's Pub, Tuesday Oct 13, 8–10 PM, featuring Guntram & The Firefly Weather, John Polar, Blair Duluoz, Slap Out!",
+            "caption": "Dave's Pub, Oct 13, 2026"
+        },
+        {
+            "src": "assets/flyer_20260910.jpg",
+            "thumb": "assets/thumbs/flyer_20260910.jpg",
+            "date": "2026-09-10",
+            "alt": "Flyer: Birmingham Songwriter Nights at True Story Brewing, Thursday, September 10th, 7–11 PM, featuring Guntram, Nick T., Kenan Blair, George Scherer, Michael Bush, John Polar, Music Married, Gatsby",
+            "caption": "True Story Brewing, Sept 10, 2026"
+        },
+        {
+            "src": "assets/live_clip.jpg",
+            "thumb": "assets/thumbs/live_clip.jpg",
+            "date": "2026-07-27",
+            "alt": "John Polar at the mic under red stage light at The Nick",
+            "caption": "The Nick, July 27, 2026"
+        },
+        {
+            "src": "assets/photo_20260607.jpg",
+            "thumb": "assets/thumbs/photo_20260607.jpg",
+            "alt": "True Story Songwriter Nights flyer for June 11, 2026: Guntram Anderlik, Bradley Bell, Craig McRee, Cooper Green, John Polar, Skylar Phillips, Leesus Cries, Slap Out",
+            "caption": "True Story Brewing, June 11, 2026",
+            "date": "2026-06-11"
+        },
+        {
+            "src": "assets/photo_rebe_202605_sunglasses.jpg",
+            "thumb": "assets/thumbs/photo_rebe_202605_sunglasses.jpg",
+            "date": "2026-05-25",
+            "alt": "John Polar in a black pinstripe fedora and round dark sunglasses at the microphone at The Nick",
+            "caption": "Birmingham Bandstand at The Nick, May 2026",
+            "credit": "@through_rebeseyes",
+            "creditUrl": "https://shoprebeloves.pixieset.com/birminghambandstands2026/may/"
+        },
+        {
+            "src": "assets/photo_rebe_202605_profile.jpg",
+            "thumb": "assets/thumbs/photo_rebe_202605_profile.jpg",
+            "date": "2026-05-25",
+            "alt": "Side profile of John Polar in a black fedora under blue stage lights at The Nick",
+            "caption": "The Nick, May 2026",
+            "credit": "@through_rebeseyes",
+            "creditUrl": "https://shoprebeloves.pixieset.com/birminghambandstands2026/may/"
+        },
+        {
+            "src": "assets/photo_20260623.jpg",
+            "thumb": "assets/thumbs/photo_20260623.jpg",
+            "alt": "The Nick's marquee: Rest Easy Nathan Songwriter's Night with E. Bailey, John Polar and George Scherer",
+            "caption": "The Nick marquee, May 5, 2026",
+            "date": "2026-05-05"
+        },
+        {
+            "src": "assets/flyer_20260505.jpg",
+            "thumb": "assets/thumbs/flyer_20260505.jpg",
+            "alt": "Songwriter Nights flyer for May 5, 2026 at The Nick: George Scherer, E. Bailey, Guntram Anderlik, John Polar",
+            "caption": "The Nick, May 5, 2026",
+            "date": "2026-05-05"
+        },
+        {
+            "src": "assets/flyer_20250930.jpg",
+            "thumb": "assets/thumbs/flyer_20250930.jpg",
+            "alt": "Show flyer for September 30, 2025 at The Nick",
+            "caption": "The Nick, Sept 30, 2025",
+            "date": "2025-09-30"
+        },
+        {
+            "src": "assets/photo_rebe_20250812.jpg",
+            "thumb": "assets/thumbs/photo_rebe_20250812.jpg",
+            "date": "2025-08-12",
+            "alt": "John Polar on a barstool in a fedora with arms wide open on stage at The Nick",
+            "caption": "Songwriter Nights at The Nick, Aug 12, 2025",
+            "credit": "@through_rebeseyes",
+            "creditUrl": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/august122025/"
+        },
+        {
+            "src": "assets/photo_rebe_20250701_guitar.jpg",
+            "thumb": "assets/thumbs/photo_rebe_20250701_guitar.jpg",
+            "date": "2025-07-01",
+            "alt": "John Polar in a fedora playing acoustic guitar under blue stage lights at The Nick",
+            "caption": "Songwriter Nights at The Nick, July 1, 2025",
+            "credit": "@through_rebeseyes",
+            "creditUrl": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/july12025/"
+        },
+        {
+            "src": "assets/photo_rebe_20250701_stage.jpg",
+            "thumb": "assets/thumbs/photo_rebe_20250701_stage.jpg",
+            "date": "2025-07-01",
+            "alt": "John Polar in a fedora with arms spread wide under purple stage lights at The Nick",
+            "caption": "The Nick, July 1, 2025",
+            "credit": "@through_rebeseyes",
+            "creditUrl": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/july12025/"
+        },
+        {
+            "src": "assets/photo_20250602_guitar.jpg",
+            "thumb": "assets/thumbs/photo_20250602_guitar.jpg",
+            "date": "2025-06-02",
+            "alt": "John Polar on a stool on stage at The Nick, head bowed under a fedora, playing acoustic guitar under red stage light",
+            "caption": "The Nick, June 2, 2025"
+        },
+        {
+            "src": "assets/photo_20250602_stage.jpg",
+            "thumb": "assets/thumbs/photo_20250602_stage.jpg",
+            "date": "2025-06-02",
+            "alt": "John Polar standing at the mic in a fedora and vest under red stage light at The Nick",
+            "caption": "The Nick, June 2, 2025"
+        },
+        {
+            "src": "assets/flyer_20250520.jpg",
+            "thumb": "assets/thumbs/flyer_20250520.jpg",
+            "alt": "Show flyer for May 20, 2025 at The Nick",
+            "caption": "The Nick, May 20, 2025",
+            "date": "2025-05-20"
+        },
+        {
+            "src": "assets/photo_rebe_20250520_keys.jpg",
+            "thumb": "assets/thumbs/photo_rebe_20250520_keys.jpg",
+            "date": "2025-05-20",
+            "alt": "John Polar in a white fedora and dark blazer sitting at his keyboard setup at The Nick",
+            "caption": "Songwriter Nights at The Nick, May 20, 2025",
+            "credit": "@through_rebeseyes",
+            "creditUrl": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/may2020251/"
+        },
+        {
+            "src": "assets/photo_rebe_20250519_shadow.jpg",
+            "thumb": "assets/thumbs/photo_rebe_20250519_shadow.jpg",
+            "date": "2025-05-19",
+            "alt": "John Polar in silhouette under a fedora brim with a cyan spotlight beam and amber stage lights at The Nick",
+            "caption": "Birmingham Bandstand at The Nick, May 19, 2025",
+            "credit": "@through_rebeseyes",
+            "creditUrl": "https://shoprebeloves.pixieset.com/birminghambandstandsthenick/"
+        },
+        {
+            "src": "assets/flyer_20250508.jpg",
+            "thumb": "assets/thumbs/flyer_20250508.jpg",
+            "alt": "Show flyer for May 8, 2025 at True Story Brewing Co.",
+            "caption": "True Story Brewing, May 8, 2025",
+            "date": "2025-05-08"
+        },
+        {
+            "src": "assets/photo_rebe_20250508_duet.jpg",
+            "thumb": "assets/thumbs/photo_rebe_20250508_duet.jpg",
+            "date": "2025-05-08",
+            "alt": "John Polar singing on stage alongside an acoustic guitarist at True Story Brewing",
+            "caption": "Songwriter Nights at True Story Brewing, May 8, 2025",
+            "credit": "@through_rebeseyes",
+            "creditUrl": "https://shoprebeloves.pixieset.com/songwritersnightstruestory/may82025/"
+        },
+        {
+            "src": "assets/flyer_20250415.png",
+            "thumb": "assets/thumbs/flyer_20250415.jpg",
+            "alt": "Show flyer for April 15, 2025 at The Nick",
+            "caption": "The Nick, April 15, 2025",
+            "date": "2025-04-15"
+        },
+        {
+            "src": "assets/photo_rebe_20250415_keys.jpg",
+            "thumb": "assets/thumbs/photo_rebe_20250415_keys.jpg",
+            "date": "2025-04-15",
+            "alt": "John Polar playing an Alesis V49 keyboard on stage at The Nick",
+            "caption": "Songwriter Nights at The Nick, April 15, 2025",
+            "credit": "@through_rebeseyes",
+            "creditUrl": "https://shoprebeloves.pixieset.com/songwritersnightsthenick/april152025/"
         }
-      ],
-      "syncVideo": {
-        "src": "assets/video_20261117_negril.mp4",
-        "poster": "assets/photo_20261117_negril.jpg",
-        "offset": 361.56,
-        "duration": 158.65,
-        "label": "Café Negril Livestream"
-      }
-    },
-    {
-      "id": "bandstand_20261026",
-      "title": "Danger in My Blood (Fall Showcase)",
-      "date": "2026-10-26",
-      "venue": "The Nick",
-      "setSrc": "assets/audio/bandstand_20261026_set.m4a",
-      "previewSrc": "assets/audio/bandstand_20261026_preview.m4a",
-      "duration": 378,
-      "previewDuration": 40,
-      "markers": [
+    ],
+    "audio": [
         {
-          "time": 0,
-          "label": "Atmosphere & Lead-In",
-          "note": "Stepping into the room at The Nick — guitar and vocal warm-up before the pocket locks."
+            "id": "negril_20261117_blues",
+            "title": "Where Do We Go / New Direction (New Orleans Blues Jam)",
+            "date": "2026-11-17",
+            "venue": "Café Negril, New Orleans",
+            "setSrc": "assets/audio/negril_20261117_blues_set.m4a",
+            "previewSrc": "assets/audio/negril_20261117_blues_preview.m4a",
+            "duration": 520,
+            "previewDuration": 45,
+            "markers": [
+                {
+                    "time": 0,
+                    "label": "Song 1: Opening Groove (Room Mic)",
+                    "note": "Drums and bass lock in on Frenchmen St — John Polar steps up with Delta Funk (Room Mic perspective)."
+                },
+                {
+                    "time": 114,
+                    "label": "When You Wake Up (Theme)",
+                    "note": "When you wake up and you don't know where you're going — choose a direction, find your way."
+                },
+                {
+                    "time": 214,
+                    "label": "Horn & Band Breakdown",
+                    "note": "Brass and keys stretch out over the funk pocket before the vocal return."
+                },
+                {
+                    "time": 244,
+                    "label": "Where Do We Go (Climax)",
+                    "note": "Full vocal climb riding the horn section into the Song 1 finale."
+                },
+                {
+                    "time": 272,
+                    "label": "Encore Call (John from Alabama)",
+                    "note": "Crowd cheers and the host calls for a second freestyle tune."
+                },
+                {
+                    "time": 296,
+                    "label": "Song 2: Heavy Blues-Funk Riff",
+                    "note": "The band drops a psychedelic blues riff — shifting gears into Song 2."
+                },
+                {
+                    "time": 362,
+                    "label": "New Direction (House Stream Joins)",
+                    "note": "The Café Negril livestream feed kicks in here — switch perspectives above to A/B Room Mic vs House Stream."
+                },
+                {
+                    "time": 456,
+                    "label": "Vocal Climb & Final Groove",
+                    "note": "Leaning into full vocal resonance with the house band through the closing stretch."
+                },
+                {
+                    "time": 512,
+                    "label": "Final Chord & Stage Sign-Off",
+                    "note": "Big closing chord, warm New Orleans crowd reaction, and stage sign-off."
+                }
+            ],
+            "perspectives": [
+                {
+                    "id": "dual",
+                    "label": "Dual Mix",
+                    "icon": "fa-layer-group",
+                    "desc": "Room mic (0:00) transitioning into stereo house stream (6:02)",
+                    "src": "assets/audio/negril_20261117_blues_set.m4a",
+                    "duration": 520,
+                    "offset": 0
+                },
+                {
+                    "id": "room",
+                    "label": "Room Mic",
+                    "icon": "fa-microphone-lines",
+                    "desc": "Full 2-song floor recording — warm crowd & upfront vocals",
+                    "src": "assets/audio/negril_20261117_room_set.m4a",
+                    "duration": 520,
+                    "offset": 0
+                },
+                {
+                    "id": "stream",
+                    "label": "House Stream",
+                    "icon": "fa-tower-broadcast",
+                    "desc": "Stereo Café Negril livestream feed (Song 2 finale · 2:39)",
+                    "src": "assets/audio/negril_20261117_stream_set.m4a",
+                    "duration": 159,
+                    "offset": 361.56
+                }
+            ],
+            "syncVideo": {
+                "src": "assets/video_20261117_negril.mp4",
+                "poster": "assets/photo_20261117_negril.jpg",
+                "offset": 361.56,
+                "duration": 158.65,
+                "label": "Café Negril Livestream"
+            }
         },
         {
-          "time": 107,
-          "label": "Rhythm Pocket & Cadence",
-          "note": "Rhythm settles in; moving from sparse chords into steady vocal cadence."
+            "id": "bandstand_20261026",
+            "title": "Danger in My Blood (Fall Showcase)",
+            "date": "2026-10-26",
+            "venue": "The Nick",
+            "setSrc": "assets/audio/bandstand_20261026_set.m4a",
+            "previewSrc": "assets/audio/bandstand_20261026_preview.m4a",
+            "duration": 378,
+            "previewDuration": 40,
+            "markers": [
+                {
+                    "time": 0,
+                    "label": "Atmosphere & Lead-In",
+                    "note": "Stepping into the room at The Nick — guitar and vocal warm-up before the pocket locks."
+                },
+                {
+                    "time": 107,
+                    "label": "Rhythm Pocket & Cadence",
+                    "note": "Rhythm settles in; moving from sparse chords into steady vocal cadence."
+                },
+                {
+                    "time": 210,
+                    "label": "Freestyle Run",
+                    "note": "Continuous improvised vocal run building momentum without breaking stride."
+                },
+                {
+                    "time": 282,
+                    "label": "Danger in My Blood (Theme)",
+                    "note": "Driving acoustic rhythm into raw vocal tension on The Nick stage."
+                },
+                {
+                    "time": 306,
+                    "label": "Finding My Way (Climax)",
+                    "note": "Pushing the dynamic peak before letting the chords open back up."
+                },
+                {
+                    "time": 356,
+                    "label": "Sound of This Light (Outro)",
+                    "note": "Final acoustic resolution into the quiet end of the set."
+                }
+            ]
         },
         {
-          "time": 210,
-          "label": "Freestyle Run",
-          "note": "Continuous improvised vocal run building momentum without breaking stride."
+            "id": "bandstand_20260928",
+            "title": "Recording The Vibe (Bandstand Session)",
+            "date": "2026-09-28",
+            "venue": "The Nick",
+            "setSrc": "assets/audio/bandstand_20260928_set.m4a",
+            "previewSrc": "assets/audio/bandstand_20260928_preview.m4a",
+            "duration": 245,
+            "previewDuration": 45,
+            "markers": [
+                {
+                    "time": 0,
+                    "label": "Tuning & Ocean Play"
+                },
+                {
+                    "time": 25,
+                    "label": "SD Card & Live Rig Banter"
+                },
+                {
+                    "time": 91,
+                    "label": "Multi-Phone Recording Vibe"
+                },
+                {
+                    "time": 174,
+                    "label": "Join Polar (Bandstand Introduction)"
+                },
+                {
+                    "time": 192,
+                    "label": "Stage Beat In & Groove"
+                }
+            ]
         },
         {
-          "time": 282,
-          "label": "Danger in My Blood (Theme)",
-          "note": "Driving acoustic rhythm into raw vocal tension on The Nick stage."
+            "id": "bandstand_20260818",
+            "title": "Acoustic Progression & Pocket Groove",
+            "date": "2026-08-18",
+            "venue": "The Nick",
+            "setSrc": "assets/audio/bandstand_20260818_set.m4a",
+            "previewSrc": "assets/audio/bandstand_20260818_preview.m4a",
+            "duration": 196,
+            "previewDuration": 45,
+            "markers": [
+                {
+                    "time": 0,
+                    "label": "Acoustic Fingerpicking Intro"
+                },
+                {
+                    "time": 45,
+                    "label": "Pocket Progression Shift"
+                },
+                {
+                    "time": 110,
+                    "label": "Melodic Build"
+                },
+                {
+                    "time": 165,
+                    "label": "Dynamic Resolution"
+                }
+            ]
         },
         {
-          "time": 306,
-          "label": "Finding My Way (Climax)",
-          "note": "Pushing the dynamic peak before letting the chords open back up."
+            "id": "bandstand_20260728",
+            "title": "Face the Raven (Two G's and a J Cut)",
+            "date": "2026-07-28",
+            "venue": "The Nick",
+            "setSrc": "assets/audio/bandstand_20260728_set.m4a",
+            "previewSrc": "assets/audio/bandstand_20260728_preview.m4a",
+            "duration": 88,
+            "previewDuration": 43,
+            "markers": [
+                {
+                    "time": 0,
+                    "label": "Guitar Lead-In"
+                },
+                {
+                    "time": 6,
+                    "label": "Face the Raven (Hook)"
+                },
+                {
+                    "time": 22,
+                    "label": "Lost My Words (Cadence)"
+                },
+                {
+                    "time": 40,
+                    "label": "Drinking & Contemplation"
+                },
+                {
+                    "time": 62,
+                    "label": "In My Head (Climax)"
+                },
+                {
+                    "time": 78,
+                    "label": "Face Me (Outro)"
+                }
+            ]
         },
         {
-          "time": 356,
-          "label": "Sound of This Light (Outro)",
-          "note": "Final acoustic resolution into the quiet end of the set."
+            "id": "voodoo_20260413_blues",
+            "title": "Lose Yourself (Huntsville Blues Jam)",
+            "date": "2026-04-12",
+            "venue": "Voodoo Lounge, Huntsville",
+            "setSrc": "assets/audio/voodoo_20260413_blues_set.m4a",
+            "previewSrc": "assets/audio/voodoo_20260413_blues_preview.m4a",
+            "duration": 93,
+            "previewDuration": 45,
+            "markers": [
+                {
+                    "time": 0,
+                    "label": "Blues Intro & Pocket Groove",
+                    "note": "Sitting in at the Huntsville blues jam — locking straight into the pocket."
+                },
+                {
+                    "time": 16,
+                    "label": "Fine Moment / Vocal Cadence"
+                },
+                {
+                    "time": 56,
+                    "label": "Solo & Pocket Shift",
+                    "note": "Band opens up for the middle shift before the final vocal push."
+                },
+                {
+                    "time": 75,
+                    "label": "One More Jam (Banter)"
+                },
+                {
+                    "time": 91,
+                    "label": "Blues Climax & Kill It"
+                }
+            ]
+        },
+        {
+            "id": "bandstand_20251013_duo",
+            "title": "Live Duo Set (Open Mic)",
+            "date": "2025-10-13",
+            "venue": "The Nick",
+            "setSrc": "assets/audio/bandstand_20251013_duo_set.m4a",
+            "previewSrc": "assets/audio/bandstand_20251013_duo_preview.m4a",
+            "duration": 845,
+            "previewDuration": 45,
+            "markers": [
+                {
+                    "time": 0,
+                    "label": "Setup & Intro",
+                    "note": "Setting the mics and finding the tempo together on The Nick stage."
+                },
+                {
+                    "time": 180,
+                    "label": "Rhythm Pocket (Percussion)",
+                    "note": "Percussion locks into a steady pocket while vocals stretch over the groove."
+                },
+                {
+                    "time": 460,
+                    "label": "Drum Beats & Vocal Run",
+                    "note": "Continuous second movement — live drum accents driving a sharper vocal cadence."
+                },
+                {
+                    "time": 620,
+                    "label": "Freestyle Jam & Pocket Shift",
+                    "note": "Tempo and mood shift into an improvised late-set jam."
+                },
+                {
+                    "time": 828,
+                    "label": "Outro & Banter Thanks",
+                    "note": "Final beat drops out into crowd applause and quick stage sign-off."
+                }
+            ]
+        },
+        {
+            "id": "bandstand_20250415_first_gig",
+            "title": "First Gig - Looking for Hope (Live Cut)",
+            "date": "2025-04-15",
+            "venue": "The Nick",
+            "setSrc": "assets/audio/bandstand_20250415_first_gig_set.m4a",
+            "previewSrc": "assets/audio/bandstand_20250415_first_gig_preview.m4a",
+            "duration": 180,
+            "previewDuration": 45,
+            "markers": [
+                {
+                    "time": 0,
+                    "label": "Stage Opening & First Gig",
+                    "note": "First official Songwriter Nights appearance at The Nick (April 15, 2025)."
+                },
+                {
+                    "time": 30,
+                    "label": "Down One Room / Looking For Hope",
+                    "note": "Opening movement — acoustic chords carrying the early theme."
+                },
+                {
+                    "time": 69,
+                    "label": "Lying to the Sun (Vocal Run)",
+                    "note": "Vocals lift into the middle section as the room settles in."
+                },
+                {
+                    "time": 91,
+                    "label": "Marigold Round / High in Clouds"
+                },
+                {
+                    "time": 119,
+                    "label": "Resolution & Acoustic Outro",
+                    "note": "Closing acoustic cadence wrapping up the debut songwriter night."
+                }
+            ]
+        },
+        {
+            "id": "bandstand_20240715_duo",
+            "title": "Bandstand Live Duo Set",
+            "date": "2024-07-15",
+            "venue": "The Nick",
+            "setSrc": "assets/audio/bandstand_20240715_duo_set.m4a",
+            "previewSrc": "assets/audio/bandstand_20240715_duo_preview.m4a",
+            "duration": 835,
+            "previewDuration": 45,
+            "markers": [
+                {
+                    "time": 0,
+                    "label": "Mic Check & Beat In",
+                    "note": "Mic check straight into the opening beat at Monday Bandstand."
+                },
+                {
+                    "time": 74,
+                    "label": "Red Skies & Capes",
+                    "note": "First movement takes shape — rhythmic vocals over a driving groove."
+                },
+                {
+                    "time": 108,
+                    "label": "Holding Onto Mine"
+                },
+                {
+                    "time": 130,
+                    "label": "Out in the Woods",
+                    "note": "Transitioning without a stop into the second movement."
+                },
+                {
+                    "time": 205,
+                    "label": "The Scientist & The Stranger"
+                },
+                {
+                    "time": 245,
+                    "label": "Play By Ear (Banter)"
+                },
+                {
+                    "time": 288,
+                    "label": "Red Rover / Stranger Danger",
+                    "note": "Energy picks up mid-set with sharper cadence and call-and-response feel."
+                },
+                {
+                    "time": 366,
+                    "label": "Peace of Mind"
+                },
+                {
+                    "time": 418,
+                    "label": "Consistency is a Mystery",
+                    "note": "Mid-set shift into a steadier, reflective pocket."
+                },
+                {
+                    "time": 510,
+                    "label": "Shadow in the Darkness"
+                },
+                {
+                    "time": 550,
+                    "label": "Shaggy Lawnmower (Banter)"
+                },
+                {
+                    "time": 635,
+                    "label": "One More Jam / Reckoning",
+                    "note": "One more continuous stretch building toward the close."
+                },
+                {
+                    "time": 770,
+                    "label": "Grand Finale & Outro",
+                    "note": "Final push and crowd sign-off wrapping a 14-minute uninterrupted run."
+                }
+            ]
+        },
+        {
+            "id": "bandstand_20230320_openmic",
+            "title": "Early Open Mic Set",
+            "date": "2023-03-20",
+            "venue": "The Nick",
+            "setSrc": "assets/audio/bandstand_20230320_openmic_set.m4a",
+            "previewSrc": "assets/audio/bandstand_20230320_openmic_preview.m4a",
+            "duration": 680,
+            "previewDuration": 45,
+            "markers": [
+                {
+                    "time": 0,
+                    "label": "Stage Intro & Acoustic Tuning",
+                    "note": "Early 2023 open-mic tuning and first chords in the room."
+                },
+                {
+                    "time": 180,
+                    "label": "Vocal Build & Cadence",
+                    "note": "Vocal build finding its stride over raw acoustic rhythm."
+                },
+                {
+                    "time": 380,
+                    "label": "Bottom of the Wall",
+                    "note": "Core hook lands — raw tension and grit from the early era."
+                },
+                {
+                    "time": 520,
+                    "label": "Resolution & Climax",
+                    "note": "Pushing into the closing climax before the final applause."
+                },
+                {
+                    "time": 669,
+                    "label": "Final Applause & Thank You"
+                }
+            ]
+        },
+        {
+            "id": "bandstand_20230124",
+            "title": "Bandstand Genesis (Live Cut)",
+            "date": "2023-01-23",
+            "venue": "The Nick",
+            "setSrc": "assets/audio/bandstand_20230124_set.m4a",
+            "previewSrc": "assets/audio/bandstand_20230124_preview.m4a",
+            "duration": 997,
+            "previewDuration": 45,
+            "markers": [
+                {
+                    "time": 0,
+                    "label": "Polar AF Mic Check",
+                    "note": "Earliest Bandstand recording on file — quick mic check on The Nick stage."
+                },
+                {
+                    "time": 79,
+                    "label": "Through the Woods",
+                    "note": "First movement opens up into an acoustic-driven run."
+                },
+                {
+                    "time": 144,
+                    "label": "Crossing The Line"
+                },
+                {
+                    "time": 178,
+                    "label": "Walking for a Mile",
+                    "note": "Continuous transition into the second section without breaking flow."
+                },
+                {
+                    "time": 248,
+                    "label": "Inner Child & Time Travel"
+                },
+                {
+                    "time": 268,
+                    "label": "Song 1 Applause"
+                },
+                {
+                    "time": 281,
+                    "label": "Worked On With A Friend",
+                    "note": "Shifting into a collaborative piece mid-set."
+                },
+                {
+                    "time": 460,
+                    "label": "Proud of Your Passion",
+                    "note": "Long central stretch moving between melodic vocals and spoken cadence."
+                },
+                {
+                    "time": 695,
+                    "label": "Two Mics Up (Stage Banter)",
+                    "note": "Quick stage check before launching into the final leg of the 16-minute set."
+                },
+                {
+                    "time": 940,
+                    "label": "Grand Finale & Outro Thanks",
+                    "note": "Closing chords, crowd response, and sign-off from the earliest live cut."
+                }
+            ]
+        },
+        {
+            "id": "genesis_20221106",
+            "title": "Snowy Skies (Acoustic Sketch)",
+            "date": "2022-11-06",
+            "venue": "Early Demo Archive",
+            "setSrc": "assets/audio/genesis_20221106_snowy_skies_full.m4a",
+            "previewSrc": "assets/audio/genesis_20221106_snowy_skies_preview.m4a",
+            "duration": 180,
+            "previewDuration": 40,
+            "markers": [
+                {
+                    "time": 0,
+                    "label": "Vocal Cadence",
+                    "note": "Early acoustic vocal sketch — the earliest documented spark."
+                },
+                {
+                    "time": 45,
+                    "label": "Melodic Ascent"
+                },
+                {
+                    "time": 95,
+                    "label": "Acoustic Progression"
+                },
+                {
+                    "time": 140,
+                    "label": "Resolution"
+                }
+            ]
         }
-      ]
-    },
-    {
-      "id": "bandstand_20260928",
-      "title": "Recording The Vibe (Bandstand Session)",
-      "date": "2026-09-28",
-      "venue": "The Nick",
-      "setSrc": "assets/audio/bandstand_20260928_set.m4a",
-      "previewSrc": "assets/audio/bandstand_20260928_preview.m4a",
-      "duration": 245,
-      "previewDuration": 45,
-      "markers": [
+    ],
+    "vault_sketches": [
         {
-          "time": 0,
-          "label": "Tuning & Ocean Play"
+            "id": "sketch_snowy_skies",
+            "title": "Snowy Skies (Acoustic Sketch)",
+            "date": "2022-11-06",
+            "origin": "Early demo archive",
+            "era": "2022 Sketch",
+            "note": "Early acoustic sketch. First documented spark of the project.",
+            "status": "Archived sketch"
         },
         {
-          "time": 25,
-          "label": "SD Card & Live Rig Banter"
+            "id": "sketch_bandstand_genesis",
+            "title": "Bandstand Genesis",
+            "date": "2023-01-23",
+            "origin": "Open mic archive",
+            "era": "2023 Live",
+            "note": "Earliest open mic recording on record. The raw start of stage appearances.",
+            "status": "Archived live sketch"
         },
         {
-          "time": 91,
-          "label": "Multi-Phone Recording Vibe"
+            "id": "sketch_early_duo",
+            "title": "Early Open Mic Duo",
+            "date": "2023-03-20",
+            "origin": "Open mic archive",
+            "era": "2023 Live",
+            "note": "Early collaborative open mic set. Freestyle rhythm and acoustic flow.",
+            "status": "Collaborative sketch"
         },
         {
-          "time": 174,
-          "label": "Join Polar (Bandstand Introduction)"
+            "id": "sketch_who_i_am",
+            "title": "Who I Am",
+            "date": "2024-05-18",
+            "origin": "Demo archive",
+            "era": "2024 Sketch",
+            "note": "Melodic vocal arcs moving into soulful vocal pockets.",
+            "status": "In development"
         },
         {
-          "time": 192,
-          "label": "Stage Beat In & Groove"
+            "id": "sketch_steppin",
+            "title": "Steppin' Outta Line",
+            "date": "2024-06-17",
+            "origin": "Demo archive",
+            "era": "2024 Sketch",
+            "note": "First take after a long gap. Raw, unfinished, kept for the record.",
+            "status": "In development"
+        },
+        {
+            "id": "sketch_emotional_evocation",
+            "title": "Emotional Evocation (Find My Bliss)",
+            "date": "2024-12-26",
+            "origin": "Songwriting sketch",
+            "era": "2024 Concept",
+            "note": "Late-December songwriting memo. Potential EP concept.",
+            "status": "Concept"
+        },
+        {
+            "id": "sketch_move_groove",
+            "title": "Move (Groove)",
+            "date": "2025-01-05",
+            "origin": "Demo archive",
+            "era": "2025 Sketch",
+            "note": "Cadence experimentation and rhythmic vocal pocket. Finding the funk.",
+            "status": "In development"
+        },
+        {
+            "id": "sketch_rainclouds",
+            "title": "Rainclouds (Eclipse)",
+            "date": "2025-01-22",
+            "origin": "Demo archive",
+            "era": "2025 Sketch",
+            "note": "Atmospheric vocal arrangement exploring contrast and minimalism.",
+            "status": "In development"
         }
-      ]
-    },
-    {
-      "id": "bandstand_20260818",
-      "title": "Acoustic Progression & Pocket Groove",
-      "date": "2026-08-18",
-      "venue": "The Nick",
-      "setSrc": "assets/audio/bandstand_20260818_set.m4a",
-      "previewSrc": "assets/audio/bandstand_20260818_preview.m4a",
-      "duration": 196,
-      "previewDuration": 45,
-      "markers": [
-        {
-          "time": 0,
-          "label": "Acoustic Fingerpicking Intro"
-        },
-        {
-          "time": 45,
-          "label": "Pocket Progression Shift"
-        },
-        {
-          "time": 110,
-          "label": "Melodic Build"
-        },
-        {
-          "time": 165,
-          "label": "Dynamic Resolution"
-        }
-      ]
-    },
-    {
-      "id": "bandstand_20260728",
-      "title": "Face the Raven (Two G's and a J Cut)",
-      "date": "2026-07-28",
-      "venue": "The Nick",
-      "setSrc": "assets/audio/bandstand_20260728_set.m4a",
-      "previewSrc": "assets/audio/bandstand_20260728_preview.m4a",
-      "duration": 88,
-      "previewDuration": 43,
-      "markers": [
-        {
-          "time": 0,
-          "label": "Guitar Lead-In"
-        },
-        {
-          "time": 6,
-          "label": "Face the Raven (Hook)"
-        },
-        {
-          "time": 22,
-          "label": "Lost My Words (Cadence)"
-        },
-        {
-          "time": 40,
-          "label": "Drinking & Contemplation"
-        },
-        {
-          "time": 62,
-          "label": "In My Head (Climax)"
-        },
-        {
-          "time": 78,
-          "label": "Face Me (Outro)"
-        }
-      ]
-    },
-    {
-      "id": "voodoo_20260413_blues",
-      "title": "Lose Yourself (Huntsville Blues Jam)",
-      "date": "2026-04-12",
-      "venue": "Voodoo Lounge, Huntsville",
-      "setSrc": "assets/audio/voodoo_20260413_blues_set.m4a",
-      "previewSrc": "assets/audio/voodoo_20260413_blues_preview.m4a",
-      "duration": 93,
-      "previewDuration": 45,
-      "markers": [
-        {
-          "time": 0,
-          "label": "Blues Intro & Pocket Groove",
-          "note": "Sitting in at the Huntsville blues jam — locking straight into the pocket."
-        },
-        {
-          "time": 16,
-          "label": "Fine Moment / Vocal Cadence"
-        },
-        {
-          "time": 56,
-          "label": "Solo & Pocket Shift",
-          "note": "Band opens up for the middle shift before the final vocal push."
-        },
-        {
-          "time": 75,
-          "label": "One More Jam (Banter)"
-        },
-        {
-          "time": 91,
-          "label": "Blues Climax & Kill It"
-        }
-      ]
-    },
-    {
-      "id": "bandstand_20251013_duo",
-      "title": "Live Duo Set (Open Mic)",
-      "date": "2025-10-13",
-      "venue": "The Nick",
-      "setSrc": "assets/audio/bandstand_20251013_duo_set.m4a",
-      "previewSrc": "assets/audio/bandstand_20251013_duo_preview.m4a",
-      "duration": 845,
-      "previewDuration": 45,
-      "markers": [
-        {
-          "time": 0,
-          "label": "Setup & Intro",
-          "note": "Setting the mics and finding the tempo together on The Nick stage."
-        },
-        {
-          "time": 180,
-          "label": "Rhythm Pocket (Percussion)",
-          "note": "Percussion locks into a steady pocket while vocals stretch over the groove."
-        },
-        {
-          "time": 460,
-          "label": "Drum Beats & Vocal Run",
-          "note": "Continuous second movement — live drum accents driving a sharper vocal cadence."
-        },
-        {
-          "time": 620,
-          "label": "Freestyle Jam & Pocket Shift",
-          "note": "Tempo and mood shift into an improvised late-set jam."
-        },
-        {
-          "time": 828,
-          "label": "Outro & Banter Thanks",
-          "note": "Final beat drops out into crowd applause and quick stage sign-off."
-        }
-      ]
-    },
-    {
-      "id": "bandstand_20250415_first_gig",
-      "title": "First Gig - Looking for Hope (Live Cut)",
-      "date": "2025-04-15",
-      "venue": "The Nick",
-      "setSrc": "assets/audio/bandstand_20250415_first_gig_set.m4a",
-      "previewSrc": "assets/audio/bandstand_20250415_first_gig_preview.m4a",
-      "duration": 180,
-      "previewDuration": 45,
-      "markers": [
-        {
-          "time": 0,
-          "label": "Stage Opening & First Gig",
-          "note": "First official Songwriter Nights appearance at The Nick (April 15, 2025)."
-        },
-        {
-          "time": 30,
-          "label": "Down One Room / Looking For Hope",
-          "note": "Opening movement — acoustic chords carrying the early theme."
-        },
-        {
-          "time": 69,
-          "label": "Lying to the Sun (Vocal Run)",
-          "note": "Vocals lift into the middle section as the room settles in."
-        },
-        {
-          "time": 91,
-          "label": "Marigold Round / High in Clouds"
-        },
-        {
-          "time": 119,
-          "label": "Resolution & Acoustic Outro",
-          "note": "Closing acoustic cadence wrapping up the debut songwriter night."
-        }
-      ]
-    },
-    {
-      "id": "bandstand_20240715_duo",
-      "title": "Bandstand Live Duo Set",
-      "date": "2024-07-15",
-      "venue": "The Nick",
-      "setSrc": "assets/audio/bandstand_20240715_duo_set.m4a",
-      "previewSrc": "assets/audio/bandstand_20240715_duo_preview.m4a",
-      "duration": 835,
-      "previewDuration": 45,
-      "markers": [
-        {
-          "time": 0,
-          "label": "Mic Check & Beat In",
-          "note": "Mic check straight into the opening beat at Monday Bandstand."
-        },
-        {
-          "time": 74,
-          "label": "Red Skies & Capes",
-          "note": "First movement takes shape — rhythmic vocals over a driving groove."
-        },
-        {
-          "time": 108,
-          "label": "Holding Onto Mine"
-        },
-        {
-          "time": 130,
-          "label": "Out in the Woods",
-          "note": "Transitioning without a stop into the second movement."
-        },
-        {
-          "time": 205,
-          "label": "The Scientist & The Stranger"
-        },
-        {
-          "time": 245,
-          "label": "Play By Ear (Banter)"
-        },
-        {
-          "time": 288,
-          "label": "Red Rover / Stranger Danger",
-          "note": "Energy picks up mid-set with sharper cadence and call-and-response feel."
-        },
-        {
-          "time": 366,
-          "label": "Peace of Mind"
-        },
-        {
-          "time": 418,
-          "label": "Consistency is a Mystery",
-          "note": "Mid-set shift into a steadier, reflective pocket."
-        },
-        {
-          "time": 510,
-          "label": "Shadow in the Darkness"
-        },
-        {
-          "time": 550,
-          "label": "Shaggy Lawnmower (Banter)"
-        },
-        {
-          "time": 635,
-          "label": "One More Jam / Reckoning",
-          "note": "One more continuous stretch building toward the close."
-        },
-        {
-          "time": 770,
-          "label": "Grand Finale & Outro",
-          "note": "Final push and crowd sign-off wrapping a 14-minute uninterrupted run."
-        }
-      ]
-    },
-    {
-      "id": "bandstand_20230320_openmic",
-      "title": "Early Open Mic Set",
-      "date": "2023-03-20",
-      "venue": "The Nick",
-      "setSrc": "assets/audio/bandstand_20230320_openmic_set.m4a",
-      "previewSrc": "assets/audio/bandstand_20230320_openmic_preview.m4a",
-      "duration": 680,
-      "previewDuration": 45,
-      "markers": [
-        {
-          "time": 0,
-          "label": "Stage Intro & Acoustic Tuning",
-          "note": "Early 2023 open-mic tuning and first chords in the room."
-        },
-        {
-          "time": 180,
-          "label": "Vocal Build & Cadence",
-          "note": "Vocal build finding its stride over raw acoustic rhythm."
-        },
-        {
-          "time": 380,
-          "label": "Bottom of the Wall",
-          "note": "Core hook lands — raw tension and grit from the early era."
-        },
-        {
-          "time": 520,
-          "label": "Resolution & Climax",
-          "note": "Pushing into the closing climax before the final applause."
-        },
-        {
-          "time": 669,
-          "label": "Final Applause & Thank You"
-        }
-      ]
-    },
-    {
-      "id": "bandstand_20230124",
-      "title": "Bandstand Genesis (Live Cut)",
-      "date": "2023-01-23",
-      "venue": "The Nick",
-      "setSrc": "assets/audio/bandstand_20230124_set.m4a",
-      "previewSrc": "assets/audio/bandstand_20230124_preview.m4a",
-      "duration": 997,
-      "previewDuration": 45,
-      "markers": [
-        {
-          "time": 0,
-          "label": "Polar AF Mic Check",
-          "note": "Earliest Bandstand recording on file — quick mic check on The Nick stage."
-        },
-        {
-          "time": 79,
-          "label": "Through the Woods",
-          "note": "First movement opens up into an acoustic-driven run."
-        },
-        {
-          "time": 144,
-          "label": "Crossing The Line"
-        },
-        {
-          "time": 178,
-          "label": "Walking for a Mile",
-          "note": "Continuous transition into the second section without breaking flow."
-        },
-        {
-          "time": 248,
-          "label": "Inner Child & Time Travel"
-        },
-        {
-          "time": 268,
-          "label": "Song 1 Applause"
-        },
-        {
-          "time": 281,
-          "label": "Worked On With A Friend",
-          "note": "Shifting into a collaborative piece mid-set."
-        },
-        {
-          "time": 460,
-          "label": "Proud of Your Passion",
-          "note": "Long central stretch moving between melodic vocals and spoken cadence."
-        },
-        {
-          "time": 695,
-          "label": "Two Mics Up (Stage Banter)",
-          "note": "Quick stage check before launching into the final leg of the 16-minute set."
-        },
-        {
-          "time": 940,
-          "label": "Grand Finale & Outro Thanks",
-          "note": "Closing chords, crowd response, and sign-off from the earliest live cut."
-        }
-      ]
-    },
-    {
-      "id": "genesis_20221106",
-      "title": "Snowy Skies (Acoustic Sketch)",
-      "date": "2022-11-06",
-      "venue": "Early Demo Archive",
-      "setSrc": "assets/audio/genesis_20221106_snowy_skies_full.m4a",
-      "previewSrc": "assets/audio/genesis_20221106_snowy_skies_preview.m4a",
-      "duration": 180,
-      "previewDuration": 40,
-      "markers": [
-        {
-          "time": 0,
-          "label": "Vocal Cadence",
-          "note": "Early acoustic vocal sketch — the earliest documented spark."
-        },
-        {
-          "time": 45,
-          "label": "Melodic Ascent"
-        },
-        {
-          "time": 95,
-          "label": "Acoustic Progression"
-        },
-        {
-          "time": 140,
-          "label": "Resolution"
-        }
-      ]
-    }
-  ],
-  "vault_sketches": [
-    {
-      "id": "sketch_snowy_skies",
-      "title": "Snowy Skies (Acoustic Sketch)",
-      "date": "2022-11-06",
-      "origin": "Early demo archive",
-      "era": "2022 Sketch",
-      "note": "Early acoustic sketch. First documented spark of the project.",
-      "status": "Archived sketch"
-    },
-    {
-      "id": "sketch_bandstand_genesis",
-      "title": "Bandstand Genesis",
-      "date": "2023-01-23",
-      "origin": "Open mic archive",
-      "era": "2023 Live",
-      "note": "Earliest open mic recording on record. The raw start of stage appearances.",
-      "status": "Archived live sketch"
-    },
-    {
-      "id": "sketch_early_duo",
-      "title": "Early Open Mic Duo",
-      "date": "2023-03-20",
-      "origin": "Open mic archive",
-      "era": "2023 Live",
-      "note": "Early collaborative open mic set. Freestyle rhythm and acoustic flow.",
-      "status": "Collaborative sketch"
-    },
-    {
-      "id": "sketch_who_i_am",
-      "title": "Who I Am",
-      "date": "2024-05-18",
-      "origin": "Demo archive",
-      "era": "2024 Sketch",
-      "note": "Melodic vocal arcs moving into soulful vocal pockets.",
-      "status": "In development"
-    },
-    {
-      "id": "sketch_steppin",
-      "title": "Steppin' Outta Line",
-      "date": "2024-06-17",
-      "origin": "Demo archive",
-      "era": "2024 Sketch",
-      "note": "First take after a long gap. Raw, unfinished, kept for the record.",
-      "status": "In development"
-    },
-    {
-      "id": "sketch_emotional_evocation",
-      "title": "Emotional Evocation (Find My Bliss)",
-      "date": "2024-12-26",
-      "origin": "Songwriting sketch",
-      "era": "2024 Concept",
-      "note": "Late-December songwriting memo. Potential EP concept.",
-      "status": "Concept"
-    },
-    {
-      "id": "sketch_move_groove",
-      "title": "Move (Groove)",
-      "date": "2025-01-05",
-      "origin": "Demo archive",
-      "era": "2025 Sketch",
-      "note": "Cadence experimentation and rhythmic vocal pocket. Finding the funk.",
-      "status": "In development"
-    },
-    {
-      "id": "sketch_rainclouds",
-      "title": "Rainclouds (Eclipse)",
-      "date": "2025-01-22",
-      "origin": "Demo archive",
-      "era": "2025 Sketch",
-      "note": "Atmospheric vocal arrangement exploring contrast and minimalism.",
-      "status": "In development"
-    }
-  ]
+    ]
 }
