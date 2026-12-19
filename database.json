@@ -1,6 +1,16 @@
 {
     "shows": [
         {
+            "date": "2026-12-12",
+            "title": "Live band set",
+            "venue": "The Nick"
+        },
+        {
+            "date": "2026-12-06",
+            "title": "Open mic",
+            "venue": "Voodoo Lounge, Huntsville"
+        },
+        {
             "date": "2026-11-17",
             "title": "Super-Most-Fantastic-Blues-N-Such Jam",
             "venue": "Café Negril, New Orleans",
@@ -56,6 +66,11 @@
             "title": "Birmingham Bandstand",
             "venue": "The Nick",
             "with": "Gatsby"
+        },
+        {
+            "date": "2026-10-22",
+            "title": "Live band set",
+            "venue": "The Nick"
         },
         {
             "date": "2026-10-19",
