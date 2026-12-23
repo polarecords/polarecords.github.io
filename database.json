@@ -3,12 +3,22 @@
         {
             "date": "2026-12-12",
             "title": "Live band set",
-            "venue": "The Nick"
+            "venue": "The Nick",
+            "clip": {
+                "src": "assets/video_20261212_nick.mp4",
+                "poster": "assets/thumbs/video_20261212_nick.jpg",
+                "caption": "Live band set at The Nick, 4:08"
+            }
         },
         {
             "date": "2026-12-06",
             "title": "Open mic",
-            "venue": "Voodoo Lounge, Huntsville"
+            "venue": "Voodoo Lounge, Huntsville",
+            "clip": {
+                "src": "assets/video_20261206_voodoo.mp4",
+                "poster": "assets/thumbs/video_20261206_voodoo.jpg",
+                "caption": "Open mic at Voodoo Lounge, Huntsville, 5:40"
+            }
         },
         {
             "date": "2026-11-17",
@@ -70,7 +80,12 @@
         {
             "date": "2026-10-22",
             "title": "Live band set",
-            "venue": "The Nick"
+            "venue": "The Nick",
+            "clip": {
+                "src": "assets/video_20261022_nick.mp4",
+                "poster": "assets/thumbs/video_20261022_nick.jpg",
+                "caption": "Live band set at The Nick, 3:48"
+            }
         },
         {
             "date": "2026-10-19",
@@ -179,6 +194,16 @@
             "title": "Songwriter Nights",
             "venue": "The Nick",
             "note": "Surprise 9:30 PM set."
+        },
+        {
+            "date": "2026-06-23",
+            "title": "Late-night jam",
+            "venue": "Dave's Pub",
+            "clip": {
+                "src": "assets/video_20260623_daves.mp4",
+                "poster": "assets/thumbs/video_20260623_daves.jpg",
+                "caption": "Late-night jam at Dave's Pub, 7:59"
+            }
         },
         {
             "date": "2026-06-22",
@@ -299,7 +324,12 @@
         {
             "date": "2025-11-09",
             "title": "Blues jam",
-            "venue": "Voodoo Lounge, Huntsville"
+            "venue": "Voodoo Lounge, Huntsville",
+            "clip": {
+                "src": "assets/video_20251109_voodoo.mp4",
+                "poster": "assets/thumbs/video_20251109_voodoo.jpg",
+                "caption": "Blues jam at Voodoo Lounge, Huntsville, 1:46"
+            }
         },
         {
             "date": "2025-11-06",
@@ -311,6 +341,17 @@
             "date": "2025-11-04",
             "title": "Jam night",
             "venue": "Dave's Pub"
+        },
+        {
+            "date": "2025-11-03",
+            "title": "Open Mic Monday",
+            "venue": "The Nick",
+            "with": "Max",
+            "clip": {
+                "src": "assets/video_20251103_openmic.mp4",
+                "poster": "assets/thumbs/video_20251103_openmic.jpg",
+                "caption": "Open Mic Monday at The Nick, ft. Max, 7:28"
+            }
         },
         {
             "date": "2025-10-27",
@@ -503,6 +544,18 @@
             "title": "The Edge of Tomorrow • 05.18.26"
         },
         {
+            "src": "assets/video_20261212_nick.mp4",
+            "poster": "assets/thumbs/video_20261212_nick.jpg",
+            "date": "2026-12-12",
+            "title": "Live band set at The Nick (4:08)"
+        },
+        {
+            "src": "assets/video_20261206_voodoo.mp4",
+            "poster": "assets/thumbs/video_20261206_voodoo.jpg",
+            "date": "2026-12-06",
+            "title": "Open mic at Voodoo Lounge, Huntsville (5:40)"
+        },
+        {
             "src": "assets/video_20261117_negril.mp4",
             "id": "1FKCS_flkqw",
             "date": "2026-11-17",
@@ -530,15 +583,39 @@
             ]
         },
         {
+            "src": "assets/video_20261022_nick.mp4",
+            "poster": "assets/thumbs/video_20261022_nick.jpg",
+            "date": "2026-10-22",
+            "title": "Live band set at The Nick (3:48)"
+        },
+        {
             "src": "assets/live_clip.mp4",
             "poster": "assets/live_clip.jpg",
             "date": "2026-07-27",
             "title": "Birmingham Bandstand at The Nick"
         },
         {
+            "src": "assets/video_20260623_daves.mp4",
+            "poster": "assets/thumbs/video_20260623_daves.jpg",
+            "date": "2026-06-23",
+            "title": "Late-night jam at Dave's Pub (7:59)"
+        },
+        {
             "id": "RE_9SyZ0PFE",
             "date": "2025-11-12",
             "title": "Songwriter Nights at The Nick"
+        },
+        {
+            "src": "assets/video_20251109_voodoo.mp4",
+            "poster": "assets/thumbs/video_20251109_voodoo.jpg",
+            "date": "2025-11-09",
+            "title": "Blues jam at Voodoo Lounge, Huntsville (1:46)"
+        },
+        {
+            "src": "assets/video_20251103_openmic.mp4",
+            "poster": "assets/thumbs/video_20251103_openmic.jpg",
+            "date": "2025-11-03",
+            "title": "Open Mic Monday at The Nick, ft. Max (7:28)"
         },
         {
             "src": "assets/video_20250701.mp4",

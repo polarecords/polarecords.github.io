@@ -209,7 +209,7 @@ function renderVideos(videos) {
     el.innerHTML = videos.slice(0, limit).map(v => {
         const d = parseDate(v.date);
         const thumb = v.poster || `https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg`;
-        const isVertical = Boolean(v.poster && /live_clip|video_20250701/.test(v.poster));
+        const isVertical = Boolean(v.poster && /live_clip|video_20250701|video_20251103_openmic|video_20251109_voodoo|video_20261206_voodoo|video_20260623_daves/.test(v.poster));
         if (v.src) {
             return `
             <figure class="video" data-reveal>
@@ -1534,7 +1534,7 @@ function timelineEntry(it) {
             <audio class="audio-player-element" preload="none" controlsList="nodownload" style="display:none;"></audio>
         </div>` : '';
     const kindPill = `<span class="tl-kind-pill tl-kind-${it.kind}"><i class="fas ${k.icon}" aria-hidden="true"></i> ${esc(k.label)}</span>`;
-    const isClipVertical = Boolean(it.clip && it.clip.poster && /live_clip|video_20250701/.test(it.clip.poster));
+    const isClipVertical = Boolean(it.clip && it.clip.poster && /live_clip|video_20250701|video_20251103_openmic|video_20251109_voodoo|video_20261206_voodoo|video_20260623_daves/.test(it.clip.poster));
     return `
         <li class="tl-entry tl-${it.kind}" data-kind="${it.kind}" data-has-video="${hasVideo}" data-has-photo="${hasPhoto}" data-reveal>
             <span class="tl-dot" aria-hidden="true"><i class="fas ${k.icon}"></i></span>

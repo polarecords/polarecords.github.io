@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polarecords-cache-v45';
+const CACHE_NAME = 'polarecords-cache-v46';
 const urlsToCache = [
     './',
     './index.html',
