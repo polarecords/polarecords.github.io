@@ -1354,51 +1354,83 @@ function renderMedia(media) {
     if (!grid) return;
     const limit = Number(grid.dataset.limit) || media.length;
     const visibleMedia = media.slice(0, limit);
+    const catLabel = { stage: 'Live Stage', portrait: 'Outdoors & Portraits', flyer: 'Flyers & Marquees' };
 
-    grid.innerHTML = visibleMedia.map(mediaFigureHtml).join('');
+    grid.classList.add('pr-masonry');
+    grid.setAttribute('role', 'list');
+    grid.innerHTML = visibleMedia.map((m, i) => {
+        const cat = getMediaCategory(m.src);
+        const thumb = m.thumb || m.src;
+        const d = parseDate(m.date);
+        return prTileHtml({
+            idx: i, kind: 'photo', title: m.caption, dateShort: d ? `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : '',
+            img: thumb, aspect: prGuessAspect(thumb), credit: m.credit || '', showCaption: false,
+            extraData: ` data-type="${cat}" role="listitem"`, ariaLabel: `Open photo: ${m.caption}`,
+        }).replace('pr-k-photo', `pr-k-photo is-${cat}`);
+    }).join('');
+    prInitMasonry(grid);
 
-    // Media Filter Bar (on media.html)
+    // Filter chips
     const filterBar = document.querySelector('.media-filters');
+    let activeType = 'all';
     if (filterBar) {
-        const counts = {
-            all: visibleMedia.length,
-            stage: visibleMedia.filter(m => getMediaCategory(m.src) === 'stage').length,
-            portrait: visibleMedia.filter(m => getMediaCategory(m.src) === 'portrait').length,
-            flyer: visibleMedia.filter(m => getMediaCategory(m.src) === 'flyer').length
-        };
-        filterBar.querySelectorAll('.media-filter').forEach(btn => {
-            const type = btn.dataset.filter;
-            const span = btn.querySelector('span');
-            if (span && counts[type] !== undefined) span.textContent = counts[type];
-            btn.addEventListener('click', () => {
-                filterBar.querySelectorAll('.media-filter').forEach(b => {
-                    b.classList.remove('active');
-                    b.setAttribute('aria-pressed', 'false');
-                });
-                btn.classList.add('active');
-                btn.setAttribute('aria-pressed', 'true');
-                const items = grid.querySelectorAll('.media-item');
-                items.forEach(it => {
-                    const itType = it.dataset.type;
-                    const match = type === 'all' || itType === type;
-                    it.classList.toggle('is-filtered-out', !match);
-                });
-            });
+        const counts = { all: visibleMedia.length };
+        visibleMedia.forEach(m => { const c = getMediaCategory(m.src); counts[c] = (counts[c] || 0) + 1; });
+        const chips = [['all', 'All', 'all'], ['stage', 'Live Stage', 'show'], ['portrait', 'Portraits', 'photo'], ['flyer', 'Flyers', 'stack']];
+        filterBar.className = 'pr-filterbar media-filters';
+        filterBar.innerHTML = `<div class="pr-chip-row" role="group" aria-label="Filter media by type">${chips.filter(([k]) => counts[k]).map(([k, label, icon]) => prChipHtml(k, label, counts[k], k === 'all', icon)).join('')}</div>`;
+        filterBar.addEventListener('click', e => {
+            const btn = e.target.closest('.pr-chip');
+            if (!btn) return;
+            activeType = btn.dataset.filter;
+            filterBar.querySelectorAll('.pr-chip').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+            prCenterChip(btn);
+            const swap = () => {
+                grid.querySelectorAll('.pr-tile').forEach(it => { it.hidden = !(activeType === 'all' || it.dataset.type === activeType); });
+                prLayoutMasonry(grid);
+            };
+            if (document.startViewTransition && !prReducedMotion()) document.startViewTransition(swap); else swap();
         });
     }
 
+    // Tap a photo: it grows into a full-screen viewer you can swipe through.
     grid.addEventListener('click', e => {
-        const btn = e.target.closest('button[data-index]');
+        const btn = e.target.closest('.pr-tile-btn');
         if (!btn) return;
-        const idx = Number(btn.dataset.index);
-        const galleryItems = visibleMedia.map(m => ({
-            src: m.src,
-            alt: m.alt,
-            caption: m.caption,
-            credit: m.credit,
-            creditUrl: m.creditUrl
-        }));
-        openLightboxGallery(galleryItems, idx);
+        const tile = btn.closest('.pr-tile');
+        const tiles = Array.from(grid.querySelectorAll('.pr-tile:not([hidden])'));
+        const list = tiles.map(t => visibleMedia[Number(t.dataset.idx)]);
+        const start = Math.max(0, tiles.indexOf(tile));
+        const infoFor = i => {
+            const m = list[i];
+            const d = parseDate(m.date);
+            const cat = getMediaCategory(m.src);
+            const credit = m.credit ? (m.creditUrl ? `<a href="${esc(m.creditUrl)}" target="_blank" rel="noopener noreferrer">${esc(m.credit)}</a>` : esc(m.credit)) : '';
+            return `
+                <p class="pr-d-over"><span class="pr-d-kind pr-badge-photo">${prIcon('photo')} ${esc(catLabel[cat] || 'Photo')}</span>${d ? `<time datetime="${esc(m.date)}">${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}</time>` : ''}<span class="pr-d-counter">${i + 1} / ${list.length}</span></p>
+                <h2 class="pr-d-title is-caption" id="pr-d-title">${esc(m.caption)}</h2>
+                ${credit ? `<p class="tl-credit small muted">${prIcon('credit')} Photo: ${credit}</p>` : ''}
+                ${m.alt && m.alt !== m.caption ? `<p class="pr-d-note">${esc(m.alt)}</p>` : ''}`;
+        };
+        const aspects = tiles.map(t => Number(t.dataset.ar) || prGuessAspect(visibleMedia[Number(t.dataset.idx)].thumb || ''));
+        let current = start;
+        prOpenDetail(tile, {
+            media: prCarouselHtml(list, 'Photos'),
+            ar: Math.max(0.56, Math.min(...aspects)),
+            backdrop: list[start].thumb || list[start].src,
+            info: infoFor(start),
+            label: `Photo: ${list[start].caption}`,
+        }, {
+            startIndex: start,
+            getTile: () => tiles[current],
+            onSlide: i => {
+                if (i === current) return;
+                current = i;
+                const el = prDetail.el;
+                el.querySelector('.pr-d-info-inner').innerHTML = infoFor(i);
+                el.querySelector('.pr-d-backdrop').style.backgroundImage = `url("${list[i].thumb || list[i].src}")`;
+            },
+        });
     });
 }
 
@@ -1647,55 +1679,59 @@ function renderTimeline(data) {
     if (!el) return;
     let newestFirst = true;
     const items = timelineItems(data);
+    let sorted = [];
 
     function draw() {
-        const sorted = [...items].sort((a, b) => {
+        sorted = [...items].sort((a, b) => {
             if (!a.date) return 1;
             if (!b.date) return -1;
             return newestFirst ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date);
         });
         const years = [];
-        sorted.forEach(it => {
+        sorted.forEach((it, i) => {
             const y = it.date ? it.date.slice(0, 4) : 'Undated';
             if (!years.length || years.at(-1).year !== y) years.push({ year: y, items: [] });
-            years.at(-1).items.push(it);
+            years.at(-1).items.push({ it, i });
         });
-        el.innerHTML = years.map((g, idx) => {
-            const isLatest = idx === 0;
-            return `
-            <section class="tl-year ${isLatest ? 'is-open' : 'is-collapsed'}" data-year="${esc(g.year)}">
-                <div class="tl-year-header" role="button" tabindex="0" aria-expanded="${isLatest}" aria-label="Toggle ${esc(g.year)} timeline">
-                    <h2 class="tl-year-label">${esc(g.year)}</h2>
-                    <span class="tl-year-count">${g.items.length} ${g.items.length === 1 ? 'item' : 'items'}</span>
-                    <span class="tl-year-toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
-                </div>
-                <ol class="tl-list">${g.items.map(timelineEntry).join('')}</ol>
-            </section>`;
-        }).join('');
-
-        el.querySelectorAll('.tl-year-header').forEach(hdr => {
-            hdr.addEventListener('click', () => {
-                const sec = hdr.closest('.tl-year');
-                if (!sec) return;
-                const wasCollapsed = sec.classList.contains('is-collapsed');
-                sec.classList.toggle('is-collapsed', !wasCollapsed);
-                sec.classList.toggle('is-open', wasCollapsed);
-                hdr.setAttribute('aria-expanded', wasCollapsed ? 'true' : 'false');
-            });
-            hdr.addEventListener('keydown', e => {
-                if (e.key === ' ' || e.key === 'Enter') {
-                    e.preventDefault();
-                    hdr.click();
-                }
-            });
-        });
-
+        let landscapeSeen = 0;
+        el.innerHTML = years.map(g => `
+            <section class="pr-year is-open" data-year="${esc(g.year)}">
+                <button type="button" class="pr-year-head" aria-expanded="true">
+                    <h2 class="pr-year-label">${esc(g.year)}</h2>
+                    <span class="pr-year-count">${g.items.length}</span>
+                    <span class="pr-year-chev" aria-hidden="true">${prIcon('chev')}</span>
+                </button>
+                <ol class="pr-masonry">${g.items.map(({ it, i }) => {
+                    const isLand = Boolean(it.video && !it.clip) || Boolean(it.clip && it.clip.poster && !VERTICAL_CLIP_RE.test(it.clip.poster));
+                    let wide = false;
+                    if (isLand) { wide = landscapeSeen % 3 === 0; landscapeSeen++; }
+                    return archiveTileHtml(it, i, wide);
+                }).join('')}</ol>
+            </section>`).join('');
+        el.querySelectorAll('.pr-masonry').forEach(prInitMasonry);
         applyFilter();
-        observeReveals();
-        el.querySelectorAll('.audio-card').forEach(initAudioCard);
-        el.querySelectorAll('.tl-clip-box').forEach(initSyncedVideoBox);
-        initTimelineGalleries(el);
     }
+
+    el.addEventListener('click', e => {
+        const head = e.target.closest('.pr-year-head');
+        if (head) {
+            const sec = head.closest('.pr-year');
+            const open = !sec.classList.contains('is-open');
+            sec.classList.toggle('is-open', open);
+            head.setAttribute('aria-expanded', String(open));
+            if (open) prQueueLayout(sec.querySelector('.pr-masonry'));
+            return;
+        }
+        const btn = e.target.closest('.pr-tile-btn');
+        if (!btn) return;
+        const tile = btn.closest('.pr-tile');
+        const it = sorted[Number(tile.dataset.idx)];
+        if (!it) return;
+        const content = archiveDetail(it);
+        // Use the real shape of the poster we already loaded on the tile.
+        if (it.pics && it.pics.length && !it.clip && !it.video && tile.dataset.ar && it.pics.length === 1) content.ar = Number(tile.dataset.ar);
+        prOpenDetail(tile, content);
+    });
 
     // Filters
     const counts = {
@@ -1708,106 +1744,622 @@ function renderTimeline(data) {
     const bar = document.getElementById('timeline-filters');
     let active = 'all';
     function applyFilter() {
-        el.querySelectorAll('.tl-entry').forEach(e => {
+        el.querySelectorAll('.pr-tile').forEach(t => {
             const match = active === 'all'
-                || e.dataset.kind === active
-                || (active === 'video' && e.dataset.hasVideo === 'true')
-                || (active === 'photo' && e.dataset.hasPhoto === 'true');
-            e.hidden = !match;
+                || t.dataset.kind === active
+                || (active === 'video' && t.dataset.hasVideo === 'true')
+                || (active === 'photo' && t.dataset.hasPhoto === 'true');
+            t.hidden = !match;
         });
-        el.querySelectorAll('.tl-year').forEach(y => {
-            const hasVisible = Boolean(y.querySelector('.tl-entry:not([hidden])'));
-            y.hidden = !hasVisible;
-            if (active !== 'all' && hasVisible) {
-                y.classList.remove('is-collapsed');
+        el.querySelectorAll('.pr-year').forEach(y => {
+            const n = y.querySelectorAll('.pr-tile:not([hidden])').length;
+            y.hidden = !n;
+            const c = y.querySelector('.pr-year-count');
+            if (c) c.textContent = String(n);
+            if (active !== 'all' && n) {
                 y.classList.add('is-open');
-                const hdr = y.querySelector('.tl-year-header');
-                if (hdr) hdr.setAttribute('aria-expanded', 'true');
+                y.querySelector('.pr-year-head')?.setAttribute('aria-expanded', 'true');
             }
+            prLayoutMasonry(y.querySelector('.pr-masonry'));
         });
     }
     if (bar) {
         const chipLabel = { show: 'Shows', video: 'Video', audio: 'Audio', photo: 'Photos', sketch: 'Sketches' };
-        const chipIcon = { all: 'fa-layer-group', show: 'fa-microphone', video: 'fa-play', audio: 'fa-headphones', photo: 'fa-image', sketch: 'fa-tape' };
-        bar.innerHTML = `<div class="tl-chip-row">`
+        bar.className = 'pr-filterbar';
+        bar.innerHTML = `<div class="pr-chip-row" role="group" aria-label="Filter by type">`
             + [['all', 'All', items.length], ...Object.keys(KIND).filter(k => counts[k]).map(k => [k, chipLabel[k] || KIND[k].label, counts[k]])]
-                .map(([k, label, n]) => `<button type="button" class="tl-chip" data-kind="${k}" aria-pressed="${k === 'all'}"><i class="fas fa-check tl-chip-check" aria-hidden="true"></i><i class="fas ${chipIcon[k] || 'fa-circle'} tl-chip-icon" aria-hidden="true"></i>${esc(label)} <span class="tl-pill-count">${n}</span></button>`).join('')
-            + `</div><div class="tl-tools">`
-            + `<button type="button" class="tl-toggle-all" aria-label="Expand or collapse all years"><i class="fas fa-angles-up-down" aria-hidden="true"></i> <span class="tl-tool-label">All years</span></button>`
-            + `<button type="button" class="tl-sort" aria-label="Change order"><span class="tl-sort-label">${newestFirst ? 'Newest' : 'Oldest'} first</span> <i class="fas fa-arrow-${newestFirst ? 'down' : 'up'}-long" aria-hidden="true"></i></button>`
+                .map(([k, label, n]) => prChipHtml(k, label, n, k === 'all', k)).join('')
+            + `</div><div class="pr-tools">`
+            + `<button type="button" class="pr-tool pr-sort" aria-label="Newest first. Tap for oldest first" title="Change order">${prIcon('down')}<span class="pr-tool-label">Newest</span></button>`
+            + `<button type="button" class="pr-tool pr-toggle-all" aria-label="Collapse or expand all years" title="Collapse or expand all years">${prIcon('unfold')}</button>`
             + `</div>`;
         bar.addEventListener('click', e => {
             const b = e.target.closest('button');
             if (!b) return;
-            if (b.classList.contains('tl-toggle-all')) {
-                const anyCollapsed = el.querySelector('.tl-year.is-collapsed:not([hidden])');
-                el.querySelectorAll('.tl-year:not([hidden])').forEach(y => {
-                    y.classList.toggle('is-collapsed', !anyCollapsed);
-                    y.classList.toggle('is-open', Boolean(anyCollapsed));
-                    const hdr = y.querySelector('.tl-year-header');
-                    if (hdr) hdr.setAttribute('aria-expanded', anyCollapsed ? 'true' : 'false');
+            if (b.classList.contains('pr-toggle-all')) {
+                const anyOpen = el.querySelector('.pr-year.is-open:not([hidden])');
+                el.querySelectorAll('.pr-year:not([hidden])').forEach(y => {
+                    y.classList.toggle('is-open', !anyOpen);
+                    y.querySelector('.pr-year-head')?.setAttribute('aria-expanded', String(!anyOpen));
+                    if (!anyOpen) prQueueLayout(y.querySelector('.pr-masonry'));
                 });
                 return;
             }
-            if (b.classList.contains('tl-sort')) {
+            if (b.classList.contains('pr-sort')) {
                 newestFirst = !newestFirst;
-                const sortLabel = b.querySelector('.tl-sort-label');
-                const sortIcon = b.querySelector('i');
-                if (sortLabel) sortLabel.textContent = `${newestFirst ? 'Newest' : 'Oldest'} first`;
-                if (sortIcon) sortIcon.className = `fas fa-arrow-${newestFirst ? 'down' : 'up'}-long`;
+                b.innerHTML = `${prIcon(newestFirst ? 'down' : 'up')}<span class="pr-tool-label">${newestFirst ? 'Newest' : 'Oldest'}</span>`;
+                b.setAttribute('aria-label', newestFirst ? 'Newest first. Tap for oldest first' : 'Oldest first. Tap for newest first');
                 draw();
                 return;
             }
-            if (!b.dataset.kind) return;
-            active = b.dataset.kind;
-            bar.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', x === b));
-            const row = b.closest('.tl-chip-row');
-            if (row && row.scrollWidth > row.clientWidth) {
-                row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-            }
-            const swap = () => applyFilter();
-            if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.startViewTransition(swap);
-            } else {
-                swap();
-            }
+            if (!b.dataset.filter) return;
+            active = b.dataset.filter;
+            bar.querySelectorAll('.pr-chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+            prCenterChip(b);
+            if (document.startViewTransition && !prReducedMotion()) document.startViewTransition(applyFilter);
+            else applyFilter();
         });
     }
 
-    // Pictures open in the shared lightbox, videos embed inline
-    setupLightbox();
+    draw();
+}
+
+// ─── Masonry gallery + tile → detail shared-element view (archive & media) ──
+// Inline SVG icons so nothing depends on the icon font having loaded.
+const PR_ICON_PATHS = {
+    show: 'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z',
+    video: 'M8 5v14l11-7z',
+    audio: 'M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h3v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h3a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z',
+    photo: 'M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z',
+    sketch: 'M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM7.5 14.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zm9 0a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z',
+    all: 'M12 2 2 7l10 5 10-5-10-5zm0 13-7.8-3.9L2 12.2l10 5 10-5-2.2-1.1L12 15zm0 4-7.8-3.9L2 16.2l10 5 10-5-2.2-1.1L12 19z',
+    down: 'M11 4h2v12l5.5-5.5 1.42 1.42L12 19.84l-7.92-7.92L5.5 10.5 11 16z',
+    up: 'M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z',
+    unfold: 'M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z',
+    close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+    prev: 'M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z',
+    next: 'M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z',
+    chev: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z',
+    credit: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9z',
+    stack: 'M22 16V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2zm-11-4 2.03 2.71L16 11l4 5H8l3-4zM2 6v14a2 2 0 0 0 2 2h14v-2H4V6H2z',
+    check: 'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+    youtube: 'M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z',
+};
+function prIcon(name, cls = '') {
+    return `<svg class="pr-ic${cls ? ` ${cls}` : ''}" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" d="${PR_ICON_PATHS[name] || PR_ICON_PATHS.all}"/></svg>`;
+}
+
+const prReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PR_SPRING = (window.CSS && CSS.supports && CSS.supports('animation-timing-function', 'linear(0, 1)'))
+    ? 'linear(0, 0.06, 0.2, 0.38, 0.56, 0.71, 0.83, 0.92, 0.98, 1.015, 1.03, 1.032, 1.028, 1.02, 1.012, 1.006, 1.002, 1, 0.999, 1)'
+    : 'cubic-bezier(.2, .9, .25, 1.04)';
+const PR_EASE_OUT = 'cubic-bezier(.3, 0, .1, 1)';
+
+// Best guess of a picture's shape before it loads; corrected on load.
+function prGuessAspect(src) {
+    if (!src) return 1;
+    if (/negril|landscape|20250602_(guitar|stage)|video_20261022|video_20261212/i.test(src)) return 16 / 10;
+    if (/flyer_20250930|photo_20260623|video_|live_clip/i.test(src)) return 9 / 16;
+    if (/flyer/i.test(src)) return 0.78;
+    if (/rebe_2025|rebe_202605/i.test(src)) return 2 / 3;
+    return 3 / 4;
+}
+
+// ─── Masonry: CSS grid with 1px rows; each tile spans its own height ──────
+const prMasonryQueue = new Set();
+let prMasonryRaf = 0;
+function prLayoutMasonry(grid) {
+    if (!grid || !grid.isConnected) return;
+    const gap = parseFloat(getComputedStyle(grid).columnGap) || 5;
+    const tiles = Array.from(grid.children).filter(t => t.classList.contains('pr-tile') && !t.hidden);
+    const heights = tiles.map(t => (t.firstElementChild ? t.firstElementChild.getBoundingClientRect().height : 0));
+    tiles.forEach((t, i) => {
+        if (!heights[i]) return;
+        t.style.gridRowEnd = `span ${Math.max(1, Math.ceil(heights[i] + gap))}`;
+    });
+}
+function prQueueLayout(grid) {
+    if (!grid) return;
+    prMasonryQueue.add(grid);
+    if (prMasonryRaf) return;
+    prMasonryRaf = requestAnimationFrame(() => {
+        prMasonryRaf = 0;
+        const grids = Array.from(prMasonryQueue);
+        prMasonryQueue.clear();
+        grids.forEach(prLayoutMasonry);
+    });
+}
+const prGridObserver = 'ResizeObserver' in window ? new ResizeObserver(entries => {
+    entries.forEach(en => {
+        const w = Math.round(en.contentRect.width);
+        if (en.target._prW !== w) { en.target._prW = w; prQueueLayout(en.target); }
+    });
+}) : null;
+function prInitMasonry(grid) {
+    if (!grid) return;
+    grid.querySelectorAll('img[data-pr-fit]').forEach(img => {
+        const fix = () => {
+            if (!img.naturalWidth) return;
+            const box = img.closest('.pr-tile-media');
+            if (box && img.dataset.prFit === 'natural') box.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
+            const tile = img.closest('.pr-tile');
+            if (tile) tile.dataset.ar = (img.naturalWidth / img.naturalHeight).toFixed(3);
+            prQueueLayout(grid);
+        };
+        if (img.complete) fix(); else img.addEventListener('load', fix, { once: true });
+    });
+    if (prGridObserver) prGridObserver.observe(grid);
+    else window.addEventListener('resize', () => prQueueLayout(grid), { passive: true });
+    prQueueLayout(grid);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => prQueueLayout(grid));
+}
+
+// Common tile chrome
+function prTileHtml({ idx, kind, title, dateShort, img, fit = 'natural', aspect, wide = false, video = false, count = 0, credit = '', text = '', meta = '', extraData = '', ariaLabel = '', showCaption = true }) {
+    const k = KIND[kind] || { label: 'Item' };
+    const creditMark = credit ? `<span class="pr-tile-credit" title="${esc(credit)}">${prIcon('credit')}<span class="sr-only">Credit: ${esc(credit)}</span></span>` : '';
+    if (img) {
+        const land = aspect > 1.25;
+        return `
+        <li class="pr-tile has-media pr-k-${kind}${wide ? ' is-wide' : ''}${land ? ' is-land' : ''}" data-idx="${idx}" data-kind="${kind}"${extraData}>
+            <button type="button" class="pr-tile-btn" aria-label="${esc(ariaLabel || `Open ${k.label}: ${title}${dateShort ? `, ${dateShort}` : ''}`)}">
+                <span class="pr-tile-media" style="aspect-ratio:${aspect.toFixed(4)}">
+                    <img src="${esc(img)}" alt="" loading="lazy" decoding="async" data-pr-fit="${fit}" onerror="this.classList.add('pr-img-failed')">
+                </span>
+                <span class="pr-tile-badge pr-badge-${kind}" aria-hidden="true">${prIcon(kind)}</span>
+                ${video ? `<span class="pr-tile-play" aria-hidden="true">${prIcon('video')}</span>` : ''}
+                ${count > 1 ? `<span class="pr-tile-count" aria-hidden="true">${prIcon('stack')}${count}</span>` : ''}
+                ${showCaption ? `<span class="pr-tile-cap"><span class="pr-tile-date">${esc(dateShort)}${creditMark}</span><span class="pr-tile-title">${esc(title)}</span></span>` : (creditMark ? `<span class="pr-tile-cap is-bare">${creditMark}</span>` : '')}
+            </button>
+        </li>`;
+    }
+    return `
+        <li class="pr-tile is-text pr-k-${kind}" data-idx="${idx}" data-kind="${kind}"${extraData}>
+            <button type="button" class="pr-tile-btn" aria-label="${esc(ariaLabel || `Open ${k.label}: ${title}${dateShort ? `, ${dateShort}` : ''}`)}">
+                <span class="pr-text-top"><span class="pr-tile-badge pr-badge-${kind}" aria-hidden="true">${prIcon(kind)}</span><span class="pr-tile-date">${esc(dateShort)}</span>${creditMark}</span>
+                <span class="pr-tile-title">${esc(title)}</span>
+                ${meta ? `<span class="pr-tile-meta">${esc(meta)}</span>` : ''}
+                ${kind === 'audio' || text === 'wave' ? '<span class="pr-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>' : ''}
+            </button>
+        </li>`;
+}
+
+// ─── Archive tiles ──────────────────────────────────────────────────────────
+function prItemCredit(it) {
+    const picCredit = (it.pics || []).map(m => m.credit).find(Boolean);
+    return it.credit || it.videoCredit || picCredit || '';
+}
+function archiveTileHtml(it, idx, wideFlag) {
+    const d = parseDate(it.date);
+    const dateShort = d ? `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : 'Undated';
+    const pics = it.pics || [];
+    const hasVideo = Boolean(it.kind === 'video' || it.video || it.clip);
+    const hasPhoto = Boolean(it.kind === 'photo' || pics.length);
+    const extraData = ` data-has-video="${hasVideo}" data-has-photo="${hasPhoto}"`;
+    let img = '', aspect = 1, fit = 'natural', video = false;
+    if (it.clip && it.clip.poster) {
+        const vertical = VERTICAL_CLIP_RE.test(it.clip.poster);
+        img = it.clip.poster; aspect = vertical ? 9 / 16 : 16 / 9; fit = 'natural'; video = true;
+        if (/^assets\/photo_/.test(it.clip.poster) && !/thumbs/.test(it.clip.poster)) {
+            const p = it.clip.poster.replace('assets/', 'assets/thumbs/');
+            img = pics.find(m => m.thumb === p) ? p : it.clip.poster;
+        }
+    } else if (it.video) {
+        img = it.poster || `https://i.ytimg.com/vi/${encodeURIComponent(it.video)}/hqdefault.jpg`;
+        aspect = 16 / 9; fit = 'fixed'; video = true;
+    } else if (pics.length) {
+        img = pics[0].thumb || pics[0].src; aspect = prGuessAspect(img);
+    }
+    const wide = Boolean(img && aspect > 1.25 && wideFlag);
+    return prTileHtml({
+        idx, kind: it.kind, title: it.title, dateShort, img, fit, aspect, wide, video,
+        count: pics.length, credit: prItemCredit(it), meta: it.meta || (it.kind === 'sketch' ? it.status : ''), extraData,
+    });
+}
+
+// Detail content for an archive item
+function prCarouselHtml(pics, label) {
+    if (!pics.length) return '';
+    return `
+        <div class="pr-car" data-count="${pics.length}">
+            <div class="pr-car-track" tabindex="0" role="group" aria-label="${esc(label)}">
+                ${pics.map((m, i) => `
+                <figure class="pr-car-slide" data-i="${i}">
+                    <img src="${esc(m.src)}" alt="${esc(m.alt || m.caption || '')}" ${i > 1 ? 'loading="lazy"' : ''} decoding="async">
+                </figure>`).join('')}
+            </div>
+            ${pics.length > 1 ? `
+            <button type="button" class="pr-car-nav pr-car-prev" aria-label="Previous photo">${prIcon('prev')}</button>
+            <button type="button" class="pr-car-nav pr-car-next" aria-label="Next photo">${prIcon('next')}</button>
+            <span class="pr-car-count" aria-live="polite"><b>1</b>/${pics.length}</span>` : ''}
+        </div>`;
+}
+
+function archiveDetail(it) {
+    const d = parseDate(it.date);
+    const k = KIND[it.kind] || { label: 'Item' };
+    const dateLong = d ? `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : 'Undated';
+    const pics = it.pics || [];
+    let media = '', ar = 0, backdrop = '', photosInMedia = false;
+    if (it.clip) {
+        const vertical = Boolean(it.clip.poster && VERTICAL_CLIP_RE.test(it.clip.poster));
+        ar = vertical ? 9 / 16 : 16 / 9;
+        backdrop = it.clip.poster || '';
+        media = `<video class="pr-d-video" src="${esc(it.clip.src)}" poster="${esc(it.clip.poster || '')}" controls controlsList="nodownload" disablePictureInPicture playsinline preload="metadata"></video>`;
+    } else if (it.video) {
+        ar = 16 / 9;
+        backdrop = it.poster || `https://i.ytimg.com/vi/${encodeURIComponent(it.video)}/hqdefault.jpg`;
+        media = `<button type="button" class="pr-d-yt" data-video-id="${esc(it.video)}" data-title="${esc(it.title)}" aria-label="Play video: ${esc(it.title)}">
+                <img src="${esc(backdrop)}" alt="" decoding="async" onerror="this.classList.add('pr-img-failed')">
+                <span class="pr-d-yt-play" aria-hidden="true">${prIcon('video')}</span>
+                <span class="pr-d-yt-badge">${prIcon('youtube')} YouTube</span>
+            </button>`;
+    } else if (pics.length) {
+        ar = Math.min(...pics.map(m => prGuessAspect(m.thumb || m.src)));
+        backdrop = pics[0].thumb || pics[0].src;
+        media = prCarouselHtml(pics, `${it.title} · ${pics.length} ${pics.length === 1 ? 'photo' : 'photos'}`);
+        photosInMedia = true;
+    }
+    const fullVideo = it.video && it.clip ? `
+        <p class="tl-full-video"><a href="https://www.youtube.com/watch?v=${esc(it.video)}" target="_blank" rel="noopener noreferrer">${prIcon('youtube')} Full video on YouTube${it.videoCredit ? ` · ${esc(it.videoCredit)}` : ''}</a></p>` : '';
+    const links = [
+        it.link && /instagram\.com\/p\//.test(it.link) ? igButton(it.link)
+            : it.link ? `<a class="tl-action" href="${esc(it.link)}"${/^https?:/.test(it.link) ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(it.linkText || 'Open')} ${prIcon('next')}</a>` : '',
+        it.gallery ? `<a class="tl-action tl-action-tonal" href="${esc(it.gallery)}" target="_blank" rel="noopener noreferrer">${prIcon('stack')} ${esc(it.galleryText || 'Photo gallery · ReBe Loves')}</a>` : ''
+    ].filter(Boolean).join('');
+    const picCredits = [...new Set(pics.map(m => m.credit).filter(Boolean))];
+    const info = `
+        <p class="pr-d-over"><span class="pr-d-kind pr-badge-${it.kind}">${prIcon(it.kind)} ${esc(k.label)}</span><time${it.date ? ` datetime="${esc(it.date)}"` : ''}>${dateLong}</time></p>
+        <h2 class="pr-d-title" id="pr-d-title">${esc(it.title)}</h2>
+        ${it.meta ? `<p class="pr-d-meta">${esc(it.meta)}</p>` : ''}
+        ${it.clip && it.clip.caption ? `<p class="pr-d-caption">${esc(it.clip.caption)}</p>` : ''}
+        ${it.clip ? videoAudioBarHtml(it.clip.audioTracks) : ''}
+        ${it.note ? `<p class="pr-d-note">${esc(it.note)}</p>` : ''}
+        ${it.status ? `<div class="tl-status"><span class="vault-tape-badge">${prIcon('sketch')} ${esc(it.status)}</span></div>` : ''}
+        ${fullVideo}
+        ${it.credit ? `<p class="tl-credit small muted">${prIcon('credit')} ${esc(it.credit)}</p>` : ''}
+        ${picCredits.length ? `<p class="tl-credit small muted">${prIcon('credit')} Photos: ${picCredits.map(esc).join(', ')}</p>` : ''}
+        ${links ? `<div class="tl-actions">${links}</div>` : ''}
+        ${tlAudioHtml(it.audioItem)}
+        ${!photosInMedia && pics.length ? `<div class="pr-d-extra"><p class="pr-d-sub">${prIcon('photo')} Photos from this night</p>${prCarouselHtml(pics, `${it.title} photos`)}</div>` : ''}`;
+    return { media, ar, backdrop, info, label: `${k.label}: ${it.title}` };
+}
+
+// ─── Detail overlay (shared by archive and media pages) ─────────────────────
+const prDetail = { el: null, open: false, tile: null, pushed: false, onSlide: null, getTile: null };
+
+function prEnsureDetail() {
+    if (prDetail.el) return prDetail.el;
+    const el = document.createElement('div');
+    el.className = 'pr-detail';
+    el.hidden = true;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.innerHTML = `
+        <div class="pr-d-scrim"></div>
+        <div class="pr-d-sheet">
+            <button type="button" class="pr-d-close" aria-label="Close">${prIcon('close')}</button>
+            <div class="pr-d-body">
+                <div class="pr-d-media"><div class="pr-d-backdrop" aria-hidden="true"></div><div class="pr-d-stage"></div></div>
+                <div class="pr-d-info"><span class="pr-d-grab" aria-hidden="true"></span><div class="pr-d-info-inner"></div></div>
+            </div>
+        </div>`;
+    document.body.appendChild(el);
+    prDetail.el = el;
+
+    el.querySelector('.pr-d-close').addEventListener('click', () => prRequestClose());
+    el.querySelector('.pr-d-scrim').addEventListener('click', () => prRequestClose());
+    el.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { e.preventDefault(); prRequestClose(); }
+        if (e.key === 'Tab') {
+            const f = Array.from(el.querySelectorAll('button, a[href], video[controls], iframe, [tabindex="0"]')).filter(x => x.offsetParent !== null);
+            if (!f.length) return;
+            if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+            else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+        }
+    });
     el.addEventListener('click', e => {
-        const yt = e.target.closest('button.tl-video[data-video-id]');
+        const yt = e.target.closest('.pr-d-yt');
         if (yt) {
             const iframe = document.createElement('iframe');
             iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.dataset.videoId)}?autoplay=1&playsinline=1`;
             iframe.title = yt.dataset.title || 'YouTube video';
             iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
             iframe.allowFullscreen = true;
-            iframe.className = 'tl-video';
-            iframe.style.width = '100%';
-            iframe.style.height = 'auto';
-            iframe.style.aspectRatio = '16 / 9';
-            iframe.style.border = '0';
+            iframe.className = 'pr-d-iframe';
             yt.replaceWith(iframe);
             return;
         }
-        const b = e.target.closest('.tl-pic');
-        if (!b) return;
-        const allPics = Array.from(el.querySelectorAll('.tl-pic:not([hidden])'));
-        const idx = allPics.indexOf(b);
-        const galleryItems = allPics.map(pic => {
-            const img = pic.querySelector('img');
-            return {
-                src: pic.dataset.src,
-                alt: img ? img.alt : '',
-                caption: pic.dataset.caption || ''
-            };
-        });
-        openLightboxGallery(galleryItems, idx >= 0 ? idx : 0);
+        const nav = e.target.closest('.pr-car-nav');
+        if (nav) {
+            const track = nav.closest('.pr-car').querySelector('.pr-car-track');
+            const dir = nav.classList.contains('pr-car-prev') ? -1 : 1;
+            track.scrollBy({ left: dir * track.clientWidth, behavior: prReducedMotion() ? 'auto' : 'smooth' });
+        }
     });
+    el.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        if (e.target.closest('input, video, .themed-scrubber')) return;
+        const track = el.querySelector('.pr-d-media .pr-car-track');
+        if (!track) return;
+        e.preventDefault();
+        track.scrollBy({ left: (e.key === 'ArrowLeft' ? -1 : 1) * track.clientWidth, behavior: prReducedMotion() ? 'auto' : 'smooth' });
+    });
+    prInitSwipeClose(el);
+    window.addEventListener('popstate', () => {
+        if (prDetail.open) { prDetail.pushed = false; prCloseDetail(); }
+    });
+    window.addEventListener('resize', () => { if (prDetail.open) prFitMedia(); }, { passive: true });
+    return el;
+}
 
-    draw();
+function prInitCarousels(root) {
+    root.querySelectorAll('.pr-car:not([data-init])').forEach(car => {
+        car.dataset.init = '1';
+        const track = car.querySelector('.pr-car-track');
+        const now = car.querySelector('.pr-car-count b');
+        const prev = car.querySelector('.pr-car-prev');
+        const next = car.querySelector('.pr-car-next');
+        const n = Number(car.dataset.count) || 1;
+        let raf = 0, last = -1;
+        const update = () => {
+            raf = 0;
+            const i = Math.max(0, Math.min(n - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
+            if (now) now.textContent = String(i + 1);
+            if (prev) prev.disabled = i === 0;
+            if (next) next.disabled = i === n - 1;
+            if (i !== last) {
+                last = i;
+                if (car.closest('.pr-d-media') && typeof prDetail.onSlide === 'function') prDetail.onSlide(i);
+            }
+        };
+        track.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+        car._prUpdate = update;
+        update();
+    });
+}
+
+// Media pane takes the media's true shape, capped so it always fits on screen.
+function prFitMedia() {
+    const el = prDetail.el;
+    if (!el) return;
+    const pane = el.querySelector('.pr-d-media');
+    const ar = Number(pane.dataset.ar) || 0;
+    pane.style.setProperty('--ar', ar ? String(ar) : '1.7778');
+}
+
+function prPauseAll(root) {
+    root.querySelectorAll('video, audio').forEach(m => { try { m.pause(); } catch (_) {} });
+    root.querySelectorAll('iframe').forEach(f => { f.src = 'about:blank'; });
+}
+
+function prSetInert(on) {
+    document.querySelectorAll('body > header, body > main, body > footer, body > .strip').forEach(n => {
+        if (on) n.setAttribute('inert', ''); else n.removeAttribute('inert');
+    });
+}
+
+function prTileRect(tile) {
+    if (!tile || !tile.isConnected) return null;
+    const r = (tile.querySelector('.pr-tile-media') || tile).getBoundingClientRect();
+    if (!r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return null;
+    return r;
+}
+
+function prInsetFor(r, radius = 14) {
+    const vw = document.documentElement.clientWidth || innerWidth;
+    const vh = innerHeight;
+    return `inset(${r.top.toFixed(1)}px ${(vw - r.right).toFixed(1)}px ${(vh - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round ${radius}px)`;
+}
+
+// content: { media, ar, backdrop, info, label }
+function prOpenDetail(tile, content, opts = {}) {
+    const el = prEnsureDetail();
+    if (prDetail.open) return;
+    prDetail.open = true;
+    prDetail.tile = tile;
+    prDetail.onSlide = opts.onSlide || null;
+    prDetail.getTile = opts.getTile || null;
+    const sheet = el.querySelector('.pr-d-sheet');
+    const pane = el.querySelector('.pr-d-media');
+    const stage = el.querySelector('.pr-d-stage');
+    const infoInner = el.querySelector('.pr-d-info-inner');
+    const body = el.querySelector('.pr-d-body');
+    el.setAttribute('aria-label', content.label || 'Details');
+    stage.innerHTML = content.media || '';
+    infoInner.innerHTML = content.info || '';
+    el.classList.toggle('no-media', !content.media);
+    pane.hidden = !content.media;
+    pane.dataset.ar = content.ar || '';
+    el.querySelector('.pr-d-backdrop').style.backgroundImage = content.backdrop ? `url("${content.backdrop.replace(/"/g, '%22')}")` : 'none';
+    prFitMedia();
+    body.scrollTop = 0;
+    el.querySelector('.pr-d-info').scrollTop = 0;
+
+    const vid = stage.querySelector('video');
+    if (vid) vid.addEventListener('loadedmetadata', () => {
+        if (vid.videoWidth && vid.videoHeight) { pane.dataset.ar = String(vid.videoWidth / vid.videoHeight); prFitMedia(); }
+    }, { once: true });
+
+    el.hidden = false;
+    document.documentElement.classList.add('pr-detail-open');
+    prSetInert(true);
+    prInitCarousels(el);
+    if (typeof opts.startIndex === 'number' && opts.startIndex > 0) {
+        const track = stage.querySelector('.pr-car-track');
+        if (track) { track.scrollLeft = track.clientWidth * opts.startIndex; const car = track.closest('.pr-car'); if (car && car._prUpdate) car._prUpdate(); }
+    }
+    infoInner.querySelectorAll('.audio-card').forEach(initAudioCard);
+    if (content.media) initSyncedVideoBox(body);
+    if (typeof opts.after === 'function') opts.after(el);
+
+    if (!prDetail.pushed) {
+        try { history.pushState({ prDetail: true }, ''); prDetail.pushed = true; } catch (_) {}
+    }
+    const closeBtn = el.querySelector('.pr-d-close');
+    setTimeout(() => closeBtn.focus({ preventScroll: true }), 30);
+
+    // Shared-element open: the sheet grows out of the tile.
+    const scrim = el.querySelector('.pr-d-scrim');
+    const info = el.querySelector('.pr-d-info');
+    const r = prTileRect(tile);
+    if (prReducedMotion() || !sheet.animate) {
+        sheet.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'linear' });
+        return;
+    }
+    scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+    if (r) {
+        sheet.animate([{ clipPath: prInsetFor(r, 16) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 560, easing: PR_SPRING });
+        if (content.media) {
+            const m = pane.getBoundingClientRect();
+            if (m.width && m.height) {
+                const s = Math.max(r.width / m.width, r.height / m.height);
+                const dx = (r.left + r.width / 2) - (m.left + m.width / 2);
+                const dy = (r.top + r.height / 2) - (m.top + m.height / 2);
+                pane.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${s})` }, { transform: 'none' }], { duration: 560, easing: PR_SPRING });
+            }
+        }
+        info.animate([{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 90, easing: PR_EASE_OUT, fill: 'backwards' });
+    } else {
+        sheet.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: PR_SPRING });
+    }
+}
+
+function prRequestClose() {
+    if (!prDetail.open) return;
+    if (prDetail.pushed) { history.back(); return; }  // popstate closes it
+    prCloseDetail();
+}
+
+function prCloseDetail(fromDragY = 0) {
+    const el = prDetail.el;
+    if (!el || !prDetail.open || el.dataset.closing) return;
+    el.dataset.closing = '1';
+    const sheet = el.querySelector('.pr-d-sheet');
+    const scrim = el.querySelector('.pr-d-scrim');
+    const pane = el.querySelector('.pr-d-media');
+    const info = el.querySelector('.pr-d-info');
+    prPauseAll(el);
+    const tile = (typeof prDetail.getTile === 'function' && prDetail.getTile()) || prDetail.tile;
+    if (tile && !prTileRect(tile) && tile.isConnected && !prReducedMotion()) {
+        tile.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+    const r = prTileRect(tile);
+    const finish = () => {
+        el.hidden = true;
+        delete el.dataset.closing;
+        sheet.style.transform = '';
+        scrim.style.opacity = '';
+        sheet.getAnimations().forEach(a => a.cancel());
+        pane.getAnimations().forEach(a => a.cancel());
+        info.getAnimations().forEach(a => a.cancel());
+        scrim.getAnimations().forEach(a => a.cancel());
+        el.querySelector('.pr-d-stage').innerHTML = '';
+        el.querySelector('.pr-d-info-inner').innerHTML = '';
+        document.documentElement.classList.remove('pr-detail-open');
+        prSetInert(false);
+        prDetail.open = false;
+        prDetail.onSlide = null;
+        const btn = tile && tile.querySelector('.pr-tile-btn');
+        if (btn) btn.focus({ preventScroll: true });
+    };
+    if (prReducedMotion() || !sheet.animate) {
+        const a = sheet.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' });
+        if (a) a.onfinish = finish; else finish();
+        return;
+    }
+    const startT = fromDragY ? `translateY(${fromDragY}px)` : 'none';
+    scrim.animate([{ opacity: getComputedStyle(scrim).opacity }, { opacity: 0 }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
+    let anim;
+    if (r) {
+        info.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
+        if (!pane.hidden) {
+            const m = pane.getBoundingClientRect();
+            const s = Math.max(r.width / m.width, r.height / m.height);
+            const dx = (r.left + r.width / 2) - (m.left + m.width / 2);
+            const dy = (r.top + r.height / 2) - (m.top + m.height / 2 - fromDragY);
+            pane.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }], { duration: 420, easing: PR_SPRING, fill: 'forwards' });
+        }
+        anim = sheet.animate([
+            { transform: startT, clipPath: `inset(0px 0px 0px 0px round ${fromDragY ? 24 : 0}px)` },
+            { transform: 'none', clipPath: prInsetFor(r, 14) }
+        ], { duration: 420, easing: PR_SPRING, fill: 'forwards' });
+    } else {
+        anim = sheet.animate([{ transform: startT, opacity: 1 }, { transform: `${fromDragY ? `translateY(${fromDragY + 80}px)` : 'scale(.92)'}`, opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+    }
+    anim.onfinish = finish;
+    anim.oncancel = finish;
+}
+
+// Swipe down to close (from the top of the sheet, or anywhere on the media pane).
+function prInitSwipeClose(el) {
+    const sheet = el.querySelector('.pr-d-sheet');
+    const body = el.querySelector('.pr-d-body');
+    const info = el.querySelector('.pr-d-info');
+    const scrim = el.querySelector('.pr-d-scrim');
+    let g = null;
+    sheet.addEventListener('touchstart', e => {
+        if (!prDetail.open || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const target = e.target;
+        if (target.closest('.themed-scrubber, input, .audio-markers, .persp-pills, .video-audio-bar')) return;
+        const v = target.closest('video');
+        if (v) { const vr = v.getBoundingClientRect(); if (t.clientY > vr.bottom - 64) return; }
+        const inMedia = Boolean(target.closest('.pr-d-media'));
+        const sideBySide = getComputedStyle(body).overflowY !== 'auto';
+        const atTop = sideBySide ? (inMedia || info.scrollTop <= 0) : body.scrollTop <= 0;
+        if (!atTop) return;
+        g = { x: t.clientX, y: t.clientY, t: performance.now(), on: false, dy: 0 };
+    }, { passive: true });
+    sheet.addEventListener('touchmove', e => {
+        if (!g) return;
+        const t = e.touches[0];
+        const dx = t.clientX - g.x, dy = t.clientY - g.y;
+        if (!g.on) {
+            if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { g = null; return; }
+            if (dy > 10 && dy > Math.abs(dx) * 1.2) g.on = true;
+            else if (dy < -6) { g = null; return; }
+            else return;
+        }
+        e.preventDefault();
+        g.dy = Math.max(0, dy);
+        sheet.style.transform = `translateY(${g.dy}px)`;
+        sheet.style.borderRadius = `${Math.min(28, g.dy / 4)}px`;
+        scrim.style.opacity = String(Math.max(0.15, 1 - g.dy / 500));
+    }, { passive: false });
+    const end = () => {
+        if (!g) return;
+        const st = g; g = null;
+        if (!st.on) return;
+        const vel = st.dy / Math.max(1, performance.now() - st.t);
+        if (st.dy > 110 || vel > 0.6) {
+            sheet.style.borderRadius = '';
+            if (prDetail.pushed) {
+                prDetail.pushed = false;
+                prCloseDetail(st.dy);
+                history.back();
+            } else prCloseDetail(st.dy);
+        } else {
+            const from = sheet.style.transform;
+            sheet.style.transform = '';
+            sheet.style.borderRadius = '';
+            scrim.style.opacity = '';
+            if (sheet.animate) sheet.animate([{ transform: from }, { transform: 'none' }], { duration: 380, easing: PR_SPRING });
+        }
+    };
+    sheet.addEventListener('touchend', end, { passive: true });
+    sheet.addEventListener('touchcancel', end, { passive: true });
+}
+
+// Filter bar (shared): one compact row of M3 filter chips + icon tools.
+function prChipHtml(key, label, count, pressed, icon) {
+    return `<button type="button" class="pr-chip" data-filter="${esc(key)}" aria-pressed="${pressed}">${prIcon('check', 'pr-chip-check')}${prIcon(icon, 'pr-chip-icon')}<span class="pr-chip-label">${esc(label)}</span>${count !== '' ? `<span class="pr-chip-count">${count}</span>` : ''}</button>`;
+}
+function prCenterChip(btn) {
+    const row = btn.closest('.pr-chip-row');
+    if (row && row.scrollWidth > row.clientWidth) {
+        row.scrollTo({ left: btn.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2, behavior: prReducedMotion() ? 'auto' : 'smooth' });
+    }
 }
 
 // ─── Scroll reveal ───────────────────────────────────────────────────────────
@@ -1863,6 +2415,15 @@ async function loadData() {
 (function trackHeaderHeight() {
     const header = document.querySelector('.site-header');
     if (!header) return;
+    const nav = header.querySelector('.site-nav');
+    const fit = () => {
+        if (!nav) return;
+        header.classList.remove('is-tight');
+        if (nav.scrollWidth > nav.clientWidth + 1) header.classList.add('is-tight');
+    };
+    fit();
+    window.addEventListener('resize', fit, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     const set = () => document.documentElement.style.setProperty('--header-h', `${Math.round(header.getBoundingClientRect().height)}px`);
     set();
     if ('ResizeObserver' in window) new ResizeObserver(set).observe(header);
