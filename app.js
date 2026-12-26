@@ -1484,29 +1484,35 @@ function timelineItems(data) {
     return items;
 }
 
-function timelineEntry(it) {
-    const d = parseDate(it.date);
-    const k = KIND[it.kind] || { label: 'Item', icon: 'fa-circle' };
-    const hasVideo = Boolean(it.kind === 'video' || it.video || it.clip);
-    const hasPhoto = Boolean(it.kind === 'photo' || (it.pics && it.pics.length));
-    const pics = (it.pics || []).map(m => {
+// Portrait phone clips get a 9:16 frame; everything else is 16:9.
+const VERTICAL_CLIP_RE = /live_clip|video_20250701|video_20251103_openmic|video_20251109_voodoo|video_20261206_voodoo|video_20260623_daves/;
+
+// Photos for a post: a swipeable, snap-scrolling stack with a count badge.
+function tlGalleryHtml(picsArr, title) {
+    if (!picsArr.length) return '';
+    const n = picsArr.length;
+    const slides = picsArr.map((m, i) => {
         const cat = getMediaCategory(m.src);
+        const isLandscape = /negril|landscape/i.test(m.src);
         return `
-        <button type="button" class="tl-pic is-${cat}" data-type="${cat}" data-src="${esc(m.src)}" data-caption="${esc(m.caption + (m.credit ? ` · photo ${m.credit}` : ''))}" aria-label="Open: ${esc(m.caption)}">
-            <img src="${esc(m.thumb || m.src)}" alt="${esc(m.alt)}" loading="lazy">
-        </button>`;
+            <button type="button" class="tl-pic is-${cat}${isLandscape ? ' is-landscape' : ''}" data-type="${cat}" data-src="${esc(m.src)}" data-caption="${esc(m.caption + (m.credit ? ` · photo ${m.credit}` : ''))}" aria-label="Open photo ${i + 1} of ${n}: ${esc(m.caption)}">
+                <img src="${esc(m.thumb || m.src)}" alt="${esc(m.alt)}" loading="lazy" decoding="async">
+            </button>`;
     }).join('');
-    const thumb = it.poster || (it.video ? `https://i.ytimg.com/vi/${esc(it.video)}/hqdefault.jpg` : '');
-    const video = it.video && it.clip ? `
-        <p class="tl-full-video"><a href="https://www.youtube.com/watch?v=${esc(it.video)}" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube" aria-hidden="true"></i> Full video on YouTube${it.videoCredit ? ` · ${esc(it.videoCredit)}` : ''}</a></p>` : it.video ? `
-        <button type="button" class="tl-video is-youtube" data-video-id="${esc(it.video)}" data-title="${esc(it.title)}" aria-label="Play video: ${esc(it.title)}">
-            <img src="${esc(thumb)}" alt="${esc(it.title)}" loading="lazy">
-            <span class="play" aria-hidden="true"><i class="fas fa-play"></i></span>
-        </button>` : '';
-    const audio = it.audioItem ? `
-        <div class="audio-card tl-audio" data-id="${esc(it.audioItem.id)}" data-set="${esc(it.audioItem.setSrc)}" data-preview="${esc(it.audioItem.previewSrc)}" style="margin-top:14px; padding:clamp(12px, 3vw, 16px);">
-            <div class="themed-player" style="padding:10px 12px; gap:10px;">
-                <button type="button" class="themed-play-btn" style="width:38px;height:38px;min-width:38px;font-size:13px;" aria-label="Play ${esc(it.audioItem.title)}">
+    return `
+        <div class="tl-gallery ${n > 1 ? 'is-stack' : 'is-single'}" data-count="${n}">
+            <div class="tl-pics" role="group" aria-label="${esc(title)} · ${n} ${n === 1 ? 'photo' : 'photos'}" tabindex="0">${slides}</div>
+            ${n > 1 ? `<span class="tl-count-badge" aria-hidden="true"><i class="fas fa-images"></i> <b class="tl-count-now">1</b>/${n}</span>
+            <div class="tl-dots" aria-hidden="true">${picsArr.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+        </div>`;
+}
+
+function tlAudioHtml(a) {
+    if (!a) return '';
+    return `
+        <div class="audio-card tl-audio" data-id="${esc(a.id)}" data-set="${esc(a.setSrc)}" data-preview="${esc(a.previewSrc)}">
+            <div class="themed-player">
+                <button type="button" class="themed-play-btn" aria-label="Play ${esc(a.title)}">
                     <i class="fas fa-play" aria-hidden="true"></i>
                 </button>
                 <div class="themed-track-wrap">
@@ -1517,15 +1523,15 @@ function timelineEntry(it) {
                     </div>
                     <div class="themed-time-row">
                         <span class="themed-time-curr">0:00</span>
-                        <span class="themed-time-dur">${formatTime(it.audioItem.duration)}</span>
+                        <span class="themed-time-dur">${formatTime(a.duration)}</span>
                     </div>
                 </div>
             </div>
-            ${perspectivesBarHtml(it.audioItem)}
-            ${(it.audioItem.markers || []).length ? `
-                <div class="audio-markers" role="group" aria-label="Track cues and markers" style="margin-top:10px;">
+            ${perspectivesBarHtml(a)}
+            ${(a.markers || []).length ? `
+                <div class="audio-markers" role="group" aria-label="Track cues and markers">
                     <span class="audio-markers-label"><i class="fas fa-bookmark" aria-hidden="true"></i> CUES</span>
-                    ${it.audioItem.markers.map(m => `
+                    ${a.markers.map(m => `
                         <button type="button" class="marker-pill" data-time="${m.time}" ${m.note ? `data-note="${esc(m.note)}"` : ''} aria-label="Jump to ${esc(m.label)} at ${formatTime(m.time)}">
                             <span class="marker-time">${formatTime(m.time)}</span>
                             <span class="marker-label">${esc(m.label)}</span>
@@ -1538,30 +1544,102 @@ function timelineEntry(it) {
                     <span class="liner-notes-text"></span>
                 </div>` : ''}
             <audio class="audio-player-element" preload="none" controlsList="nodownload" style="display:none;"></audio>
-        </div>` : '';
+        </div>`;
+}
+
+function timelineEntry(it) {
+    const d = parseDate(it.date);
+    const k = KIND[it.kind] || { label: 'Item', icon: 'fa-circle' };
+    const hasVideo = Boolean(it.kind === 'video' || it.video || it.clip);
+    const picsArr = it.pics || [];
+    const hasPhoto = Boolean(it.kind === 'photo' || picsArr.length);
+    const dateShort = d ? `${MONTHS[d.getMonth()]} ${d.getDate()}` : 'Undated';
+    const dateLong = d ? `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : 'Undated';
+    const thumb = it.poster || (it.video ? `https://i.ytimg.com/vi/${esc(it.video)}/hqdefault.jpg` : '');
+
+    // Media-first: the clip, else the YouTube poster, else the photo stack.
+    let lead = '';
+    let photosInLead = false;
+    if (it.clip) {
+        const vertical = Boolean(it.clip.poster && VERTICAL_CLIP_RE.test(it.clip.poster));
+        lead = `
+            <div class="tl-clip-box ${vertical ? 'is-vertical' : 'is-landscape'}"${it.clip.poster ? ` style="--poster:url('${esc(it.clip.poster)}')"` : ''}>
+                <div class="tl-frame">
+                    <video class="tl-clip ${vertical ? 'is-vertical' : 'is-landscape'}" src="${esc(it.clip.src)}" poster="${esc(it.clip.poster || '')}" controls controlsList="nodownload" disablePictureInPicture playsinline preload="none"></video>
+                </div>
+                ${videoAudioBarHtml(it.clip.audioTracks)}
+                ${it.clip.caption ? `<p class="caption">${esc(it.clip.caption)}</p>` : ''}
+            </div>`;
+    } else if (it.video) {
+        lead = `
+            <button type="button" class="tl-video is-youtube" data-video-id="${esc(it.video)}" data-title="${esc(it.title)}" aria-label="Play video: ${esc(it.title)}">
+                <img src="${esc(thumb)}" alt="${esc(it.title)}" loading="lazy" decoding="async">
+                <span class="play" aria-hidden="true"><i class="fas fa-play"></i></span>
+                <span class="tl-yt-badge" aria-hidden="true"><i class="fab fa-youtube"></i> YouTube</span>
+            </button>`;
+    } else if (picsArr.length) {
+        lead = tlGalleryHtml(picsArr, it.title);
+        photosInLead = true;
+    }
+
+    const fullVideo = it.video && it.clip ? `
+        <p class="tl-full-video"><a href="https://www.youtube.com/watch?v=${esc(it.video)}" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube" aria-hidden="true"></i> Full video on YouTube${it.videoCredit ? ` · ${esc(it.videoCredit)}` : ''}</a></p>` : '';
     const kindPill = `<span class="tl-kind-pill tl-kind-${it.kind}"><i class="fas ${k.icon}" aria-hidden="true"></i> ${esc(k.label)}</span>`;
-    const isClipVertical = Boolean(it.clip && it.clip.poster && /live_clip|video_20250701|video_20251103_openmic|video_20251109_voodoo|video_20261206_voodoo|video_20260623_daves/.test(it.clip.poster));
+    const extraPhotos = !photosInLead && picsArr.length ? tlGalleryHtml(picsArr, it.title) : '';
+    const links = [
+        it.link && /instagram\.com\/p\//.test(it.link) ? igButton(it.link)
+            : it.link ? `<a class="tl-action" href="${esc(it.link)}"${/^https?:/.test(it.link) ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(it.linkText || 'Open')} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>` : '',
+        it.gallery ? `<a class="tl-action tl-action-tonal" href="${esc(it.gallery)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-images" aria-hidden="true"></i> ${esc(it.galleryText || 'Photo gallery · ReBe Loves')}</a>` : ''
+    ].filter(Boolean).join('');
+
     return `
-        <li class="tl-entry tl-${it.kind}" data-kind="${it.kind}" data-has-video="${hasVideo}" data-has-photo="${hasPhoto}" data-reveal>
+        <li class="tl-entry tl-k-${it.kind}${['video', 'audio'].includes(it.kind) ? '' : ` tl-${it.kind}`}${lead ? ' has-lead' : ' no-lead'}" data-kind="${it.kind}" data-has-video="${hasVideo}" data-has-photo="${hasPhoto}" data-reveal>
             <span class="tl-dot" aria-hidden="true"><i class="fas ${k.icon}"></i></span>
             <div class="tl-when">
-                <span class="tl-date-text">${d ? `${MONTHS[d.getMonth()]} ${d.getDate()}` : 'Undated'}</span>
+                <span class="tl-date-text">${dateShort}</span>
                 ${kindPill}
             </div>
-            <div class="tl-body">
-                <h3>${esc(it.title)}</h3>
-                ${it.meta ? `<p class="muted">${esc(it.meta)}</p>` : ''}
-                ${it.note ? `<p class="tl-note">${esc(it.note)}</p>` : ''}
-                ${it.status ? `<div style="margin-top:6px;"><span class="vault-tape-badge"><i class="fas fa-tape" aria-hidden="true"></i> ${esc(it.status)}</span></div>` : ''}
-                ${it.link && /instagram\.com\/p\//.test(it.link) ? igButton(it.link) : it.link ? `<p><a href="${esc(it.link)}"${/^https?:/.test(it.link) ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(it.linkText || 'Open')}</a></p>` : ''}
-                ${it.gallery ? `<p class="small"><a href="${esc(it.gallery)}" target="_blank" rel="noopener noreferrer">${esc(it.galleryText || 'Photo gallery · ReBe Loves')}</a></p>` : ''}
-                ${video}
-                ${audio}
-                ${it.clip ? `<div class="tl-clip-box"><video class="tl-clip ${isClipVertical ? 'is-vertical' : 'is-landscape'}" src="${esc(it.clip.src)}" poster="${esc(it.clip.poster || '')}" controls controlsList="nodownload" disablePictureInPicture playsinline preload="none"></video>${videoAudioBarHtml(it.clip.audioTracks)}${it.clip.caption ? `<p class="caption">${esc(it.clip.caption)}</p>` : ''}</div>` : ''}
-                ${pics ? `<div class="tl-pics">${pics}</div>` : ''}
-                ${it.credit ? `<p class="tl-credit small muted">${esc(it.credit)}</p>` : ''}
-            </div>
+            <article class="tl-body tl-card">
+                ${lead ? `<div class="tl-lead">${lead}</div>` : ''}
+                <div class="tl-text">
+                    <p class="tl-overline">${kindPill}<time${it.date ? ` datetime="${esc(it.date)}"` : ''}>${dateLong}</time></p>
+                    <h3>${esc(it.title)}</h3>
+                    ${it.meta ? `<p class="tl-meta muted">${esc(it.meta)}</p>` : ''}
+                    ${it.note ? `<p class="tl-note">${esc(it.note)}</p>` : ''}
+                    ${it.status ? `<div class="tl-status"><span class="vault-tape-badge"><i class="fas fa-tape" aria-hidden="true"></i> ${esc(it.status)}</span></div>` : ''}
+                    ${fullVideo}
+                    ${it.credit ? `<p class="tl-credit small muted">${esc(it.credit)}</p>` : ''}
+                    ${links ? `<div class="tl-actions">${links}</div>` : ''}
+                </div>
+                ${tlAudioHtml(it.audioItem)}
+                ${extraPhotos ? `<div class="tl-extra">${extraPhotos}</div>` : ''}
+            </article>
         </li>`;
+}
+
+// Keep each photo stack's count badge and dots in step with the swipe.
+function initTimelineGalleries(root) {
+    root.querySelectorAll('.tl-gallery.is-stack:not([data-init])').forEach(g => {
+        g.dataset.init = '1';
+        const track = g.querySelector('.tl-pics');
+        const now = g.querySelector('.tl-count-now');
+        const dots = g.querySelectorAll('.tl-dots i');
+        const slides = track.querySelectorAll('.tl-pic');
+        let raf = 0;
+        const update = () => {
+            raf = 0;
+            const mid = track.scrollLeft + track.clientWidth / 2;
+            let idx = 0, best = Infinity;
+            slides.forEach((s, i) => {
+                const c = s.offsetLeft + s.offsetWidth / 2;
+                const dist = Math.abs(c - mid);
+                if (dist < best) { best = dist; idx = i; }
+            });
+            if (now) now.textContent = String(idx + 1);
+            dots.forEach((dt, i) => dt.classList.toggle('on', i === idx));
+        };
+        track.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    });
 }
 
 function renderTimeline(data) {
@@ -1616,6 +1694,7 @@ function renderTimeline(data) {
         observeReveals();
         el.querySelectorAll('.audio-card').forEach(initAudioCard);
         el.querySelectorAll('.tl-clip-box').forEach(initSyncedVideoBox);
+        initTimelineGalleries(el);
     }
 
     // Filters
@@ -1648,10 +1727,15 @@ function renderTimeline(data) {
         });
     }
     if (bar) {
-        bar.innerHTML = [['all', 'Everything', items.length], ...Object.entries(KIND).filter(([k]) => counts[k]).map(([k, v]) => [k, v.label + 's', counts[k]])]
-            .map(([k, label, n]) => `<button type="button" data-kind="${k}" aria-pressed="${k === 'all'}">${esc(label)} <span class="tl-pill-count">${n}</span></button>`).join('')
-            + `<button type="button" class="tl-toggle-all" aria-label="Expand or collapse all years"><i class="fas fa-angles-up-down" aria-hidden="true"></i> Toggle All</button>`
-            + `<button type="button" class="tl-sort" aria-label="Change order"><span class="tl-sort-label">${newestFirst ? 'Newest' : 'Oldest'} first</span> <i class="fas fa-arrow-${newestFirst ? 'down' : 'up'}-long" aria-hidden="true"></i></button>`;
+        const chipLabel = { show: 'Shows', video: 'Video', audio: 'Audio', photo: 'Photos', sketch: 'Sketches' };
+        const chipIcon = { all: 'fa-layer-group', show: 'fa-microphone', video: 'fa-play', audio: 'fa-headphones', photo: 'fa-image', sketch: 'fa-tape' };
+        bar.innerHTML = `<div class="tl-chip-row">`
+            + [['all', 'All', items.length], ...Object.keys(KIND).filter(k => counts[k]).map(k => [k, chipLabel[k] || KIND[k].label, counts[k]])]
+                .map(([k, label, n]) => `<button type="button" class="tl-chip" data-kind="${k}" aria-pressed="${k === 'all'}"><i class="fas fa-check tl-chip-check" aria-hidden="true"></i><i class="fas ${chipIcon[k] || 'fa-circle'} tl-chip-icon" aria-hidden="true"></i>${esc(label)} <span class="tl-pill-count">${n}</span></button>`).join('')
+            + `</div><div class="tl-tools">`
+            + `<button type="button" class="tl-toggle-all" aria-label="Expand or collapse all years"><i class="fas fa-angles-up-down" aria-hidden="true"></i> <span class="tl-tool-label">All years</span></button>`
+            + `<button type="button" class="tl-sort" aria-label="Change order"><span class="tl-sort-label">${newestFirst ? 'Newest' : 'Oldest'} first</span> <i class="fas fa-arrow-${newestFirst ? 'down' : 'up'}-long" aria-hidden="true"></i></button>`
+            + `</div>`;
         bar.addEventListener('click', e => {
             const b = e.target.closest('button');
             if (!b) return;
@@ -1674,9 +1758,19 @@ function renderTimeline(data) {
                 draw();
                 return;
             }
+            if (!b.dataset.kind) return;
             active = b.dataset.kind;
             bar.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', x === b));
-            applyFilter();
+            const row = b.closest('.tl-chip-row');
+            if (row && row.scrollWidth > row.clientWidth) {
+                row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            }
+            const swap = () => applyFilter();
+            if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.startViewTransition(swap);
+            } else {
+                swap();
+            }
         });
     }
 
@@ -1764,6 +1858,16 @@ async function loadData() {
         } catch (_) {}
     }
 }
+
+// ─── Header height → CSS var, so sticky filter chips sit right under it ─────
+(function trackHeaderHeight() {
+    const header = document.querySelector('.site-header');
+    if (!header) return;
+    const set = () => document.documentElement.style.setProperty('--header-h', `${Math.round(header.getBoundingClientRect().height)}px`);
+    set();
+    if ('ResizeObserver' in window) new ResizeObserver(set).observe(header);
+    else window.addEventListener('resize', set, { passive: true });
+})();
 
 // ─── Sticky header state on scroll ──────────────────────────────────────────
 window.addEventListener('scroll', () => {
