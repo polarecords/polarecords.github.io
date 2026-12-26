@@ -11,16 +11,6 @@
             }
         },
         {
-            "date": "2026-12-06",
-            "title": "Open mic",
-            "venue": "Voodoo Lounge, Huntsville",
-            "clip": {
-                "src": "assets/video_20261206_voodoo.mp4",
-                "poster": "assets/thumbs/video_20261206_voodoo.jpg",
-                "caption": "Open mic at Voodoo Lounge, Huntsville, 5:40"
-            }
-        },
-        {
             "date": "2026-11-17",
             "title": "Super-Most-Fantastic-Blues-N-Such Jam",
             "venue": "Café Negril, New Orleans",
@@ -51,7 +41,8 @@
                         "offset": 361.556
                     }
                 ]
-            }
+            },
+            "videoCredit": "Café Negril livestream"
         },
         {
             "date": "2026-11-09",
@@ -294,6 +285,17 @@
             "date": "2026-01-27",
             "title": "Songwriter Nights",
             "venue": "The Nick"
+        },
+        {
+            "date": "2026-01-10",
+            "title": "Rainbow Rhythm: New Year New Earth",
+            "venue": "The Green House, Denver",
+            "clip": {
+                "src": "assets/video_20261206_voodoo.mp4",
+                "poster": "assets/thumbs/video_20261206_voodoo.jpg",
+                "caption": "Rainbow Rhythm open mic & jam at The Green House, Denver, 5:40"
+            },
+            "credit": "Video: Instagram Reel by @morganicmatters & @cuephoriaproductions"
         },
         {
             "date": "2025-12-04",
@@ -550,12 +552,6 @@
             "title": "Live band set at The Nick (4:08)"
         },
         {
-            "src": "assets/video_20261206_voodoo.mp4",
-            "poster": "assets/thumbs/video_20261206_voodoo.jpg",
-            "date": "2026-12-06",
-            "title": "Open mic at Voodoo Lounge, Huntsville (5:40)"
-        },
-        {
             "src": "assets/video_20261117_negril.mp4",
             "id": "1FKCS_flkqw",
             "date": "2026-11-17",
@@ -599,6 +595,12 @@
             "poster": "assets/thumbs/video_20260623_daves.jpg",
             "date": "2026-06-23",
             "title": "Late-night jam at Dave's Pub (7:59)"
+        },
+        {
+            "src": "assets/video_20261206_voodoo.mp4",
+            "poster": "assets/thumbs/video_20261206_voodoo.jpg",
+            "date": "2026-01-10",
+            "title": "Rainbow Rhythm at The Green House, Denver (5:40) · video @morganicmatters & @cuephoriaproductions"
         },
         {
             "id": "RE_9SyZ0PFE",

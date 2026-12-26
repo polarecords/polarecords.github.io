@@ -1447,14 +1447,18 @@ function timelineItems(data) {
     const usedClips = new Set();
     const items = [];
 
+    const audioById = new Map((data.audio || []).map(a => [a.id, a]));
+    const usedAudio = new Set();
     (data.shows || []).forEach(s => {
         const pics = media.filter(m => m.date && m.date === s.date);
         pics.forEach(m => used.add(m));
         if (s.clip?.src) usedClips.add(s.clip.src);
+        const audioItem = s.audio ? audioById.get(s.audio) : null;
+        if (audioItem) usedAudio.add(audioItem.id);
         items.push({ kind: 'show', date: s.date, title: s.title,
             meta: `${s.venue}${s.with ? ` · with ${s.with}` : ''}`, note: s.note, pics,
             link: s.link, linkText: s.linkText, gallery: s.gallery, galleryText: s.galleryText,
-            video: s.video, clip: s.clip });
+            video: s.video, videoCredit: s.videoCredit, clip: s.clip, credit: s.credit, audioItem });
     });
     (data.videos || []).forEach(v => {
         if (v.src && usedClips.has(v.src)) return;
@@ -1462,6 +1466,7 @@ function timelineItems(data) {
             video: v.id, poster: v.poster, clip: v.src ? { src: v.src, poster: v.poster } : null });
     });
     (data.audio || []).forEach(a => {
+        if (usedAudio.has(a.id)) return;
         items.push({ kind: 'audio', date: a.date, title: a.title,
             meta: `${a.venue} · Bandstand Live Cut`, audioItem: a });
     });
@@ -1492,7 +1497,8 @@ function timelineEntry(it) {
         </button>`;
     }).join('');
     const thumb = it.poster || (it.video ? `https://i.ytimg.com/vi/${esc(it.video)}/hqdefault.jpg` : '');
-    const video = it.video ? `
+    const video = it.video && it.clip ? `
+        <p class="tl-full-video"><a href="https://www.youtube.com/watch?v=${esc(it.video)}" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube" aria-hidden="true"></i> Full video on YouTube${it.videoCredit ? ` · ${esc(it.videoCredit)}` : ''}</a></p>` : it.video ? `
         <button type="button" class="tl-video is-youtube" data-video-id="${esc(it.video)}" data-title="${esc(it.title)}" aria-label="Play video: ${esc(it.title)}">
             <img src="${esc(thumb)}" alt="${esc(it.title)}" loading="lazy">
             <span class="play" aria-hidden="true"><i class="fas fa-play"></i></span>
@@ -1553,6 +1559,7 @@ function timelineEntry(it) {
                 ${audio}
                 ${it.clip ? `<div class="tl-clip-box"><video class="tl-clip ${isClipVertical ? 'is-vertical' : 'is-landscape'}" src="${esc(it.clip.src)}" poster="${esc(it.clip.poster || '')}" controls controlsList="nodownload" disablePictureInPicture playsinline preload="none"></video>${videoAudioBarHtml(it.clip.audioTracks)}${it.clip.caption ? `<p class="caption">${esc(it.clip.caption)}</p>` : ''}</div>` : ''}
                 ${pics ? `<div class="tl-pics">${pics}</div>` : ''}
+                ${it.credit ? `<p class="tl-credit small muted">${esc(it.credit)}</p>` : ''}
             </div>
         </li>`;
 }

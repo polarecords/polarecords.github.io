@@ -2775,3 +2775,14 @@ button:focus-visible {
         animation: none !important;
     }
 }
+
+/* Dec 2026: bigger, wrapping cue chips so sections are easy to pick on a phone */
+.audio-markers { flex-wrap: wrap; overflow-x: visible; gap: 10px; }
+.audio-markers-label { position: static; width: 100%; font-size: 12px; padding: 2px 0; background: none; }
+.marker-pill { min-height: 44px; padding: 8px 14px 8px 8px; font-size: 14px; white-space: normal; text-align: left; flex: 1 1 calc(50% - 10px); }
+.marker-pill .marker-label { font-size: 14px; line-height: 1.3; }
+.marker-pill .marker-time, .marker-pill span:first-child { font-size: 12px; padding: 4px 9px; }
+.marker-pill.active { border-color: var(--amber); background: rgba(224, 109, 43, 0.16); }
+@media (max-width: 480px) { .marker-pill { flex-basis: 100%; } }
+.tl-full-video a, .tl-credit { font-size: 13px; }
+.tl-full-video { margin-top: 10px; }
