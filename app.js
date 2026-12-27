@@ -70,14 +70,48 @@ function renderQuotes(quotes) {
     if (section) section.hidden = !quotes.length;
 }
 
-function videoAudioBarHtml(tracks) {
+// Segmented-button helpers (M3): one row, equal segments, labels shrink/wrap but never the row.
+const PR_TRACK_ICON = { stream: 'stream', room: 'mic', dual: 'layers' };
+const PR_FA_ICON = { 'fa-layer-group': 'layers', 'fa-microphone-lines': 'mic', 'fa-tower-broadcast': 'stream', 'fa-headphones': 'audio' };
+function prShortLabel(label) { return String(label || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim(); }
+function prSegBtnHtml({ cls = '', icon = '', label = '', full = '', pressed = false, attrs = '' }) {
+    return `<button type="button" class="pr-seg-btn ${cls}" aria-pressed="${pressed}"${full && full !== label ? ` aria-label="${esc(full)}" title="${esc(full)}"` : ''} ${attrs}>${icon ? `<span class="pr-seg-ic">${prIcon(icon)}</span>` : ''}<span class="pr-seg-tx">${esc(label)}</span></button>`;
+}
+
+function videoAudioBarHtml(tracks, opts = {}) {
     if (!tracks || tracks.length < 2) return '';
     return `
-        <div class="video-audio-bar" role="group" aria-label="Video audio perspective">
-            <span class="video-audio-label"><i class="fas fa-sliders" aria-hidden="true"></i> AUDIO</span>
-            ${tracks.map((tr, i) => `
-                <button type="button" class="video-audio-pill ${i === 0 ? 'active' : ''}" data-track-id="${esc(tr.id)}" data-audio-src="${esc(tr.src || '')}" data-audio-offset="${tr.offset || 0}" aria-pressed="${i === 0}">${esc(tr.label)}</button>
-            `).join('')}
+        <div class="pr-seg-row video-audio-bar"${opts.hidden ? ' hidden' : ''}>
+            <div class="pr-seg" role="group" aria-label="Video audio source" style="--n:${tracks.length}">
+            ${tracks.map((tr, i) => prSegBtnHtml({
+                cls: `video-audio-pill ${i === 0 ? 'active' : ''}`, icon: PR_TRACK_ICON[tr.id] || 'audio',
+                label: prShortLabel(tr.label), full: tr.label, pressed: i === 0,
+                attrs: `data-track-id="${esc(tr.id)}" data-audio-src="${esc(tr.src || '')}" data-audio-offset="${tr.offset || 0}"`,
+            })).join('')}
+            </div>
+        </div>`;
+}
+
+// One control for a show that has both a clip with alternate audio and a perspective audio card.
+function prMergedAudioHtml(it) {
+    const tracks = it.clip.audioTracks || [];
+    const persps = it.audioItem.perspectives || [];
+    const ids = [...tracks.map(t => t.id), ...persps.map(p => p.id).filter(id => !tracks.some(t => t.id === id))];
+    const sel = persps[0] ? persps[0].id : ids[0];
+    const hasSync = Boolean(it.audioItem.syncVideo);
+    return `
+        <div class="pr-seg-row pr-audio-switch video-audio-bar" data-merged="1">
+            <div class="pr-seg" role="group" aria-label="Audio source for the clip and the recording" style="--n:${ids.length}">
+            ${ids.map(id => {
+                const tr = tracks.find(t => t.id === id);
+                const pe = persps.find(p => p.id === id);
+                const label = prShortLabel((pe && pe.label) || (tr && tr.label) || id);
+                const full = (tr && tr.label) || (pe && pe.label) || id;
+                const attrs = `data-seg-id="${esc(id)}"${tr ? ` data-track-id="${esc(tr.id)}" data-audio-src="${esc(tr.src || '')}" data-audio-offset="${tr.offset || 0}"` : ''}`;
+                return prSegBtnHtml({ cls: `${tr ? 'video-audio-pill' : ''}${id === sel ? ' active' : ''}`, icon: PR_TRACK_ICON[id] || (pe && PR_FA_ICON[pe.icon]) || 'audio', label, full, pressed: id === sel, attrs });
+            }).join('')}
+            </div>
+            ${hasSync ? `<button type="button" class="pr-seg-toggle pr-sync-proxy" aria-pressed="false" aria-label="Watch stage sync" title="Watch stage sync">${prIcon('cam')}<span class="pr-seg-tx">Stage sync</span></button>` : ''}
         </div>`;
 }
 
@@ -86,117 +120,112 @@ function initSyncedVideoBox(box) {
     const bar = box.querySelector('.video-audio-bar');
     if (!bar) return;
     box.dataset.initSyncVid = 'true';
+    const merged = bar.dataset.merged === '1';
 
     let extAudio = null;
-    let currentSrc = '';
-    let currentOffset = 0;
+    const first = bar.querySelector('.video-audio-pill[aria-pressed="true"]');
+    let currentSrc = first ? (first.dataset.audioSrc || '') : '';
+    let currentOffset = first ? Number(first.dataset.audioOffset || 0) : 0;
 
     function ensureExtAudio() {
         if (!extAudio) {
             extAudio = document.createElement('audio');
             extAudio.preload = 'auto';
             extAudio.volume = 0.85;
+            extAudio.className = 'pr-ext-audio';
             extAudio.setAttribute('controlsList', 'nodownload');
             extAudio.style.display = 'none';
             box.appendChild(extAudio);
         }
         return extAudio;
     }
+    const syncTo = (vid, forceSeek = false) => {
+        if (!currentSrc || !extAudio) return;
+        const target = (vid.currentTime || 0) + currentOffset;
+        if (forceSeek || Math.abs((extAudio.currentTime || 0) - target) > 0.12) {
+            try { extAudio.currentTime = target; } catch (_) {}
+        }
+    };
+    // Route the chosen source to the video: native track, or a muted video + synced external audio.
+    function applySource(vid, play) {
+        if (!currentSrc) {
+            if (extAudio) extAudio.pause();
+            vid.muted = false;
+            return;
+        }
+        const aud = ensureExtAudio();
+        vid.muted = true;
+        aud.playbackRate = vid.playbackRate || 1;
+        const go = () => { syncTo(vid, true); if (play && !vid.paused) aud.play().catch(() => {}); };
+        if (!aud.src || !aud.src.endsWith(currentSrc)) {
+            aud.src = currentSrc;
+            aud.addEventListener('loadedmetadata', go, { once: true });
+            aud.load();
+        } else go();
+    }
 
     function bindVideoEvents(vid) {
         if (!vid || vid.dataset.boundSyncAudio) return;
         vid.dataset.boundSyncAudio = 'true';
-        const syncToVid = (forceSeek = false) => {
-            if (!currentSrc || !extAudio) return;
-            const target = (vid.currentTime || 0) + currentOffset;
-            if (forceSeek || Math.abs((extAudio.currentTime || 0) - target) > 0.12) {
-                try { extAudio.currentTime = target; } catch (_) {}
-            }
+        const onPlay = () => {
+            if (activeAudio && activeAudio !== extAudio && !activeAudio.paused) activeAudio.pause();
+            applySource(vid, true);
         };
-        vid.addEventListener('play', () => {
-            if (activeAudio && activeAudio !== extAudio) activeAudio.pause();
-            if (currentSrc && extAudio) {
-                vid.muted = true;
-                syncToVid(true);
-                extAudio.play().catch(() => {});
-            }
-        });
+        vid.addEventListener('play', onPlay);
+        vid.addEventListener('playing', () => { if (currentSrc) applySource(vid, true); });
         vid.addEventListener('pause', () => { if (extAudio) extAudio.pause(); });
         vid.addEventListener('ended', () => { if (extAudio) extAudio.pause(); });
         vid.addEventListener('waiting', () => { if (extAudio) extAudio.pause(); });
-        vid.addEventListener('playing', () => {
-            if (currentSrc && extAudio) {
-                vid.muted = true;
-                syncToVid(true);
-                extAudio.play().catch(() => {});
-            }
-        });
-        vid.addEventListener('seeking', () => syncToVid(true));
+        vid.addEventListener('seeking', () => syncTo(vid, true));
         vid.addEventListener('ratechange', () => { if (extAudio) extAudio.playbackRate = vid.playbackRate; });
-        vid.addEventListener('timeupdate', () => syncToVid(false));
+        vid.addEventListener('timeupdate', () => syncTo(vid, false));
+        if (currentSrc) vid.muted = true;
     }
 
-    const existingVid = box.querySelector('video');
+    const existingVid = box.querySelector('video:not(.audio-sync-video)');
     if (existingVid) bindVideoEvents(existingVid);
 
-    bar.addEventListener('click', e => {
-        const pill = e.target.closest('.video-audio-pill');
-        if (!pill) return;
+    function upgradePoster() {
+        let vid = box.querySelector('video:not(.audio-sync-video)');
+        if (vid) return vid;
+        const mp4Btn = box.querySelector('button.video-thumb[data-src]');
+        if (!mp4Btn) return null;
+        vid = document.createElement('video');
+        vid.src = mp4Btn.dataset.src;
+        if (mp4Btn.dataset.poster) vid.poster = mp4Btn.dataset.poster;
+        vid.controls = true;
+        vid.setAttribute('controlsList', 'nodownload');
+        vid.disablePictureInPicture = true;
+        vid.volume = 0.8;
+        vid.playsInline = true;
+        vid.className = 'video-thumb' + (mp4Btn.classList.contains('is-vertical') ? ' is-vertical' : '');
+        mp4Btn.replaceWith(vid);
+        return vid;
+    }
 
-        // If the video is still a poster button, upgrade it to a live <video> inside this click gesture
-        let vid = box.querySelector('video');
-        if (!vid) {
-            const mp4Btn = box.querySelector('button.video-thumb[data-src]');
-            if (mp4Btn) {
-                vid = document.createElement('video');
-                vid.src = mp4Btn.dataset.src;
-                if (mp4Btn.dataset.poster) vid.poster = mp4Btn.dataset.poster;
-                vid.controls = true;
-                vid.setAttribute('controlsList', 'nodownload');
-                vid.disablePictureInPicture = true;
-                vid.volume = 0.8;
-                vid.playsInline = true;
-                vid.className = 'video-thumb' + (mp4Btn.classList.contains('is-vertical') ? ' is-vertical' : '');
-                mp4Btn.replaceWith(vid);
-            }
-        }
-        if (!vid) return;
-        bindVideoEvents(vid);
-
+    function selectPill(pill, forcePlay) {
         bar.querySelectorAll('.video-audio-pill').forEach(b => {
             const on = b === pill;
             b.classList.toggle('active', on);
             b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
-
         currentSrc = pill.dataset.audioSrc || '';
         currentOffset = Number(pill.dataset.audioOffset || 0);
-
-        if (!currentSrc) {
-            if (extAudio) extAudio.pause();
-            vid.muted = false;
-            if (vid.paused) vid.play().catch(() => {});
-            return;
+        const vid = forcePlay ? upgradePoster() : box.querySelector('video:not(.audio-sync-video)');
+        if (!vid) return;
+        bindVideoEvents(vid);
+        const wasPlaying = !vid.paused;
+        if (forcePlay && vid.paused) {
+            if (activeAudio && activeAudio !== extAudio) activeAudio.pause();
+            vid.play().catch(() => {});
         }
+        applySource(vid, wasPlaying || forcePlay);
+    }
 
-        const aud = ensureExtAudio();
-        if (activeAudio && activeAudio !== aud) activeAudio.pause();
-        vid.muted = true;
-        const targetTime = (vid.currentTime || 0) + currentOffset;
-        const startSynced = () => {
-            try { aud.currentTime = targetTime; } catch (_) {}
-            aud.playbackRate = vid.playbackRate || 1;
-            if (vid.paused) vid.play().catch(() => {});
-            aud.play().catch(() => {});
-        };
-        if (!aud.src || !aud.src.endsWith(currentSrc)) {
-            aud.src = currentSrc;
-            aud.addEventListener('loadedmetadata', startSynced, { once: true });
-            aud.load();
-            if (vid.paused) vid.play().catch(() => {});
-        } else {
-            startSynced();
-        }
+    bar.addEventListener('click', e => {
+        const pill = e.target.closest('.video-audio-pill');
+        if (!pill) return;
+        selectPill(pill, !merged);
     });
 }
 
@@ -298,7 +327,7 @@ function ensureFloatingPlayer() {
             </div>
             <div class="fmp-actions">
                 <button type="button" class="fmp-play-btn" aria-label="Play or Pause">
-                    <i class="fas fa-play" aria-hidden="true"></i>
+                    <span class="pr-pp" aria-hidden="true">${prIcon('video', 'pr-pp-play')}${prIcon('pause', 'pr-pp-pause')}</span>
                 </button>
                 <button type="button" class="fmp-jump-btn" aria-label="Scroll to player deck" title="Scroll to player">
                     <i class="fas fa-chevron-up" aria-hidden="true"></i>
@@ -464,7 +493,7 @@ function initAudioCard(card) {
 
     function setMode(mode) {
         currentMode = mode;
-        modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+        modeBtns.forEach(b => { b.classList.toggle('active', b.dataset.mode === mode); b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); });
         const wasPlaying = !audio.paused;
         const targetSrc = mode === 'preview' ? card.dataset.preview : activePersp.src;
         if (!audio.src.endsWith(targetSrc)) {
@@ -491,14 +520,14 @@ function initAudioCard(card) {
 
         activePersp = { id: btn.dataset.persp, src: newSrc, offset: newOffset, dur: newDur };
         currentMode = 'set';
-        modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === 'set'));
+        modeBtns.forEach(b => { b.classList.toggle('active', b.dataset.mode === 'set'); b.setAttribute('aria-pressed', String(b.dataset.mode === 'set')); });
         perspBtns.forEach(b => {
             const on = b === btn;
             b.classList.toggle('active', on);
             b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
         if (perspDesc && btn.dataset.desc) perspDesc.textContent = btn.dataset.desc;
-        if (syncVidBadge) syncVidBadge.textContent = `AUDIO: ${btn.textContent.trim().toUpperCase()}`;
+        if (syncVidBadge) syncVidBadge.textContent = `AUDIO: ${(btn.getAttribute('aria-label') || btn.textContent).trim().toUpperCase()}`;
         if (timeDur && newDur) timeDur.textContent = formatTime(newDur);
 
         let targetLocal = prevGlobal - newOffset;
@@ -600,7 +629,8 @@ function initAudioCard(card) {
     if (muteBtn) {
         muteBtn.addEventListener('click', () => {
             audio.muted = !audio.muted;
-            muteBtn.querySelector('i').className = audio.muted ? 'fas fa-volume-xmark' : 'fas fa-volume-high';
+            muteBtn.classList.toggle('is-muted', audio.muted);
+            muteBtn.setAttribute('aria-pressed', audio.muted ? 'true' : 'false');
         });
     }
 
@@ -791,24 +821,19 @@ function getTrackTag(t) {
     return 'LIVE CUT';
 }
 
-function perspectivesBarHtml(t) {
+function perspectivesBarHtml(t, opts = {}) {
     if (!t || (!t.perspectives || t.perspectives.length < 2) && !t.syncVideo) return '';
     const sv = t.syncVideo;
     return `
         <div class="audio-perspectives" role="group" aria-label="Audio perspective">
-            <div class="audio-persp-row">
-                <span class="audio-persp-label"><i class="fas fa-sliders" aria-hidden="true"></i> PERSPECTIVE</span>
-                <div class="audio-persp-pills">
-                    ${(t.perspectives || []).map((p, idx) => `
-                        <button type="button" class="persp-pill ${idx === 0 ? 'active' : ''}" data-persp="${esc(p.id)}" data-src="${esc(p.src)}" data-offset="${p.offset || 0}" data-dur="${p.duration || t.duration}" data-desc="${esc(p.desc || '')}" aria-pressed="${idx === 0}">
-                            <i class="fas ${esc(p.icon || 'fa-headphones')}" aria-hidden="true"></i> ${esc(p.label)}
-                        </button>
-                    `).join('')}
-                    ${sv ? `
-                        <button type="button" class="persp-pill persp-video-toggle" aria-pressed="false">
-                            <i class="fas fa-video" aria-hidden="true"></i> Watch Stage Sync
-                        </button>` : ''}
-                </div>
+            <div class="audio-persp-row pr-seg-row"${opts.merged ? ' hidden' : ''}>
+                ${(t.perspectives || []).length > 1 ? `<div class="pr-seg audio-persp-pills" role="group" aria-label="Recording perspective" style="--n:${t.perspectives.length}">
+                    ${t.perspectives.map((p, idx) => prSegBtnHtml({
+                        cls: `persp-pill ${idx === 0 ? 'active' : ''}`, icon: PR_FA_ICON[p.icon] || 'audio', label: prShortLabel(p.label), full: p.label, pressed: idx === 0,
+                        attrs: `data-persp="${esc(p.id)}" data-src="${esc(p.src)}" data-offset="${p.offset || 0}" data-dur="${p.duration || t.duration}" data-desc="${esc(p.desc || '')}"`,
+                    })).join('')}
+                </div>` : ''}
+                ${sv ? `<button type="button" class="pr-seg-toggle persp-video-toggle" aria-pressed="false" aria-label="Watch stage sync" title="Watch stage sync">${prIcon('cam')}<span class="pr-seg-tx">Stage sync</span></button>` : ''}
             </div>
             <span class="audio-persp-desc">${esc((t.perspectives && t.perspectives[0]?.desc) || '')}</span>
             ${sv ? `
@@ -816,8 +841,8 @@ function perspectivesBarHtml(t) {
                     <video class="audio-sync-video" data-src="${esc(sv.src)}" poster="${esc(sv.poster || '')}" muted playsinline preload="none" controlsList="nodownload" disablePictureInPicture></video>
                     <span class="sync-video-audio-badge">AUDIO: ${esc((t.perspectives && t.perspectives[0]?.label || 'LIVE').toUpperCase())}</span>
                     <div class="sync-video-standby">
-                        <span class="sync-standby-text"><i class="fas fa-microphone-lines" aria-hidden="true"></i> Room Mic · Stage stream joins at ${formatTime(Math.round(sv.offset || 0))}</span>
-                        <button type="button" class="sync-video-jump-btn"><i class="fas fa-forward" aria-hidden="true"></i> Jump to ${formatTime(Math.round(sv.offset || 0))} Video</button>
+                        <span class="sync-standby-text">${prIcon('mic')} Room Mic · Stage stream joins at ${formatTime(Math.round(sv.offset || 0))}</span>
+                        <button type="button" class="sync-video-jump-btn">${prIcon('next')} Jump to ${formatTime(Math.round(sv.offset || 0))} Video</button>
                     </div>
                 </div>` : ''}
         </div>`;
@@ -845,15 +870,15 @@ function audioCardHtml(t, isDeck = false) {
                     </div>
                     <span class="audio-meta">${esc(t.venue)} · ${t.date}</span>
                 </div>
-                <div class="audio-mode-toggle" role="group" aria-label="Playback mode">
-                    <button type="button" class="active" data-mode="set">Full Set (${formatTime(t.duration)})</button>
-                    <button type="button" data-mode="preview">Preview (${t.previewDuration}s)</button>
+                <div class="audio-mode-toggle pr-seg" role="group" aria-label="Playback mode" style="--n:2">
+                    <button type="button" class="pr-seg-btn active" data-mode="set" aria-pressed="true"><span class="pr-seg-ic">${prIcon('audio')}</span><span class="pr-seg-tx">Full set <small>${formatTime(t.duration)}</small></span></button>
+                    <button type="button" class="pr-seg-btn" data-mode="preview" aria-pressed="false"><span class="pr-seg-ic">${prIcon('spark')}</span><span class="pr-seg-tx">Preview <small>${t.previewDuration}s</small></span></button>
                 </div>
             </div>
 
             <div class="themed-player">
                 <button type="button" class="themed-play-btn" aria-label="Play / Pause ${esc(t.title)}">
-                    <i class="fas fa-play" aria-hidden="true"></i>
+                    <span class="pr-pp" aria-hidden="true">${prIcon('video', 'pr-pp-play')}${prIcon('pause', 'pr-pp-pause')}</span>
                 </button>
                 <div class="themed-track-wrap">
                     <div class="themed-scrubber" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" aria-label="Seek track">
@@ -868,7 +893,7 @@ function audioCardHtml(t, isDeck = false) {
                 </div>
                 <span class="vinyl-disc" aria-hidden="true"><i class="fas fa-compact-disc"></i></span>
                 <button type="button" class="themed-mute-btn" aria-label="Mute / Unmute">
-                    <i class="fas fa-volume-high" aria-hidden="true"></i>
+                    <span class="pr-mute-ic" aria-hidden="true">${prIcon('volume', 'pr-vol-on')}${prIcon('mute', 'pr-vol-off')}</span>
                 </button>
             </div>
 
@@ -876,11 +901,11 @@ function audioCardHtml(t, isDeck = false) {
 
             ${markersHtml ? `
                 <div class="audio-markers" role="group" aria-label="Track cues and markers">
-                    <span class="audio-markers-label"><i class="fas fa-bookmark" aria-hidden="true"></i> CUES</span>
+                    <span class="audio-markers-label">${prIcon('bookmark')} Cues</span>
                     ${markersHtml}
                 </div>
                 <div class="audio-liner-notes" aria-live="polite" style="display:none;">
-                    <i class="fas fa-feather-pointed" aria-hidden="true"></i>
+                    ${prIcon('note')}
                     <span class="liner-notes-text"></span>
                 </div>` : ''}
 
@@ -1539,13 +1564,13 @@ function tlGalleryHtml(picsArr, title) {
         </div>`;
 }
 
-function tlAudioHtml(a) {
+function tlAudioHtml(a, opts = {}) {
     if (!a) return '';
     return `
         <div class="audio-card tl-audio" data-id="${esc(a.id)}" data-set="${esc(a.setSrc)}" data-preview="${esc(a.previewSrc)}">
             <div class="themed-player">
                 <button type="button" class="themed-play-btn" aria-label="Play ${esc(a.title)}">
-                    <i class="fas fa-play" aria-hidden="true"></i>
+                    <span class="pr-pp" aria-hidden="true">${prIcon('video', 'pr-pp-play')}${prIcon('pause', 'pr-pp-pause')}</span>
                 </button>
                 <div class="themed-track-wrap">
                     <div class="themed-scrubber" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" aria-label="Seek track">
@@ -1559,10 +1584,10 @@ function tlAudioHtml(a) {
                     </div>
                 </div>
             </div>
-            ${perspectivesBarHtml(a)}
+            ${perspectivesBarHtml(a, opts)}
             ${(a.markers || []).length ? `
                 <div class="audio-markers" role="group" aria-label="Track cues and markers">
-                    <span class="audio-markers-label"><i class="fas fa-bookmark" aria-hidden="true"></i> CUES</span>
+                    <span class="audio-markers-label">${prIcon('bookmark')} Cues</span>
                     ${a.markers.map(m => `
                         <button type="button" class="marker-pill" data-time="${m.time}" ${m.note ? `data-note="${esc(m.note)}"` : ''} aria-label="Jump to ${esc(m.label)} at ${formatTime(m.time)}">
                             <span class="marker-time">${formatTime(m.time)}</span>
@@ -1572,7 +1597,7 @@ function tlAudioHtml(a) {
                     `).join('')}
                 </div>
                 <div class="audio-liner-notes" aria-live="polite" style="display:none;">
-                    <i class="fas fa-feather-pointed" aria-hidden="true"></i>
+                    ${prIcon('note')}
                     <span class="liner-notes-text"></span>
                 </div>` : ''}
             <audio class="audio-player-element" preload="none" controlsList="nodownload" style="display:none;"></audio>
@@ -1680,6 +1705,8 @@ function renderTimeline(data) {
     let newestFirst = true;
     const items = timelineItems(data);
     let sorted = [];
+    let view = 'grid';
+    try { if (localStorage.getItem('pr-archive-view') === 'timeline') view = 'timeline'; } catch (_) {}
 
     function draw() {
         sorted = [...items].sort((a, b) => {
@@ -1693,6 +1720,14 @@ function renderTimeline(data) {
             if (!years.length || years.at(-1).year !== y) years.push({ year: y, items: [] });
             years.at(-1).items.push({ it, i });
         });
+        el.dataset.view = view;
+        if (view === 'timeline') {
+            el.innerHTML = prTimelineViewHtml(years);
+            prInitRail(el);
+            prRevealTimeline(el);
+            applyFilter();
+            return;
+        }
         let landscapeSeen = 0;
         el.innerHTML = years.map(g => `
             <section class="pr-year is-open" data-year="${esc(g.year)}">
@@ -1760,8 +1795,20 @@ function renderTimeline(data) {
                 y.classList.add('is-open');
                 y.querySelector('.pr-year-head')?.setAttribute('aria-expanded', 'true');
             }
-            prLayoutMasonry(y.querySelector('.pr-masonry'));
+            const m = y.querySelector('.pr-masonry');
+            if (m) prLayoutMasonry(m);
+            let month = null, seen = 0;
+            y.querySelectorAll('.pr-tlv-list > li').forEach(li => {
+                if (li.classList.contains('pr-tlv-month')) { if (month) month.hidden = !seen; month = li; seen = 0; }
+                else if (!li.hidden) seen++;
+            });
+            if (month) month.hidden = !seen;
         });
+        el.querySelectorAll('.pr-tlv-yr').forEach(b => {
+            const sec = el.querySelector(`.pr-tlv-year[data-year="${b.dataset.year}"]`);
+            b.hidden = !sec || sec.hidden;
+        });
+        if (el._prRailSync) el._prRailSync();
     }
     if (bar) {
         const chipLabel = { show: 'Shows', video: 'Video', audio: 'Audio', photo: 'Photos', sketch: 'Sketches' };
@@ -1770,12 +1817,40 @@ function renderTimeline(data) {
             + [['all', 'All', items.length], ...Object.keys(KIND).filter(k => counts[k]).map(k => [k, chipLabel[k] || KIND[k].label, counts[k]])]
                 .map(([k, label, n]) => prChipHtml(k, label, n, k === 'all', k)).join('')
             + `</div><div class="pr-tools">`
+            + `<div class="pr-seg pr-view-seg" role="group" aria-label="Layout" style="--n:2">`
+            + `<button type="button" class="pr-seg-btn" data-view="grid" aria-pressed="${view === 'grid'}" aria-label="Grid view" title="Grid view"><span class="pr-seg-ic">${prIcon('grid')}</span></button>`
+            + `<button type="button" class="pr-seg-btn" data-view="timeline" aria-pressed="${view === 'timeline'}" aria-label="Timeline view" title="Timeline view"><span class="pr-seg-ic">${prIcon('timeline')}</span></button>`
+            + `</div>`
             + `<button type="button" class="pr-tool pr-sort" aria-label="Newest first. Tap for oldest first" title="Change order">${prIcon('down')}<span class="pr-tool-label">Newest</span></button>`
             + `<button type="button" class="pr-tool pr-toggle-all" aria-label="Collapse or expand all years" title="Collapse or expand all years">${prIcon('unfold')}</button>`
             + `</div>`;
         bar.addEventListener('click', e => {
             const b = e.target.closest('button');
             if (!b) return;
+            if (b.dataset.view) {
+                if (b.dataset.view === view) return;
+                const next = b.dataset.view;
+                const barTop = bar.getBoundingClientRect().top;
+                const go = () => {
+                    view = next;
+                    try { localStorage.setItem('pr-archive-view', view); } catch (_) {}
+                    bar.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.view === view)));
+                    bar.classList.toggle('is-timeline', view === 'timeline');
+                    draw();
+                    // Keep the bar where it was if we were scrolled into the gallery.
+                    const wrapTop = el.getBoundingClientRect().top;
+                    if (wrapTop < barTop) window.scrollTo({ top: scrollY + wrapTop - (bar.offsetHeight + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0)) - 4, behavior: 'auto' });
+                };
+                if (document.startViewTransition && !prReducedMotion()) {
+                    document.documentElement.classList.add('pr-vt-view');
+                    const t = document.startViewTransition(go);
+                    t.finished.finally(() => document.documentElement.classList.remove('pr-vt-view'));
+                } else {
+                    go();
+                    if (!prReducedMotion() && el.animate) el.animate([{ opacity: 0, transform: 'translateY(10px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: PR_EASE_OUT });
+                }
+                return;
+            }
             if (b.classList.contains('pr-toggle-all')) {
                 const anyOpen = el.querySelector('.pr-year.is-open:not([hidden])');
                 el.querySelectorAll('.pr-year:not([hidden])').forEach(y => {
@@ -1801,7 +1876,146 @@ function renderTimeline(data) {
         });
     }
 
+    if (bar) bar.classList.toggle('is-timeline', view === 'timeline');
     draw();
+}
+
+// ─── Timeline view: vertical spine, month markers, sticky year rail ─────────
+const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function prTlvItemHtml(it, idx) {
+    const d = parseDate(it.date);
+    const k = KIND[it.kind] || { label: 'Item' };
+    const pics = it.pics || [];
+    const hasVideo = Boolean(it.kind === 'video' || it.video || it.clip);
+    const hasPhoto = Boolean(it.kind === 'photo' || pics.length);
+    let img = prItemImage(it);
+    if (it.clip && it.clip.poster && /^assets\/photo_/.test(it.clip.poster)) {
+        const t = it.clip.poster.replace('assets/', 'assets/thumbs/');
+        if (pics.find(m => m.thumb === t)) img = t;
+    }
+    const dateShort = d ? `${MONTHS[d.getMonth()]} ${d.getDate()}` : 'Undated';
+    const extras = [hasVideo && it.kind !== 'video' ? 'Video' : '', it.audioItem && it.kind !== 'audio' ? 'Audio' : '', pics.length > 1 ? `${pics.length} photos` : ''].filter(Boolean).join(' · ');
+    return `
+        <li class="pr-tile pr-tlv-item pr-k-${it.kind}" data-idx="${idx}" data-kind="${it.kind}" data-has-video="${hasVideo}" data-has-photo="${hasPhoto}">
+            <span class="pr-tlv-node pr-badge-${it.kind}" aria-hidden="true">${prIcon(it.kind)}</span>
+            <button type="button" class="pr-tile-btn pr-tlv-btn" aria-label="${esc(`Open ${k.label}: ${it.title}, ${dateShort}`)}">
+                ${img ? `<span class="pr-tile-media pr-tlv-media"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="this.classList.add('pr-img-failed')">${hasVideo ? `<span class="pr-tlv-play" aria-hidden="true">${prIcon('video')}</span>` : ''}</span>`
+                    : `<span class="pr-tlv-media is-icon pr-badge-${it.kind}" aria-hidden="true">${prIcon(it.kind)}</span>`}
+                <span class="pr-tlv-text">
+                    <span class="pr-tlv-date"><b>${esc(dateShort)}</b> · ${esc(k.label)}${extras ? ` · ${esc(extras)}` : ''}</span>
+                    <span class="pr-tlv-title">${esc(it.title)}</span>
+                    ${it.meta ? `<span class="pr-tlv-meta">${esc(it.meta)}</span>` : ''}
+                </span>
+            </button>
+        </li>`;
+}
+function prTimelineViewHtml(years) {
+    const yl = y => (/^\d{4}$/.test(y) ? `’${y.slice(2)}` : '—');
+    return `
+        <div class="pr-tlv">
+            <div class="pr-tlv-main">${years.map(g => {
+                let lastM = null;
+                const rows = g.items.map(({ it, i }) => {
+                    const m = it.date ? Number(it.date.slice(5, 7)) - 1 : -1;
+                    let head = '';
+                    if (m !== lastM) { lastM = m; head = `<li class="pr-tlv-month" aria-hidden="true"><span>${m >= 0 ? MONTHS_LONG[m] : 'Undated'}</span></li>`; }
+                    return head + prTlvItemHtml(it, i);
+                }).join('');
+                return `
+                <section class="pr-year pr-tlv-year is-open" data-year="${esc(g.year)}" aria-label="${esc(g.year)}">
+                    <h2 class="pr-tlv-yhead"><span class="pr-year-label">${esc(g.year)}</span><span class="pr-year-count">${g.items.length}</span></h2>
+                    <ol class="pr-tlv-list">${rows}</ol>
+                </section>`;
+            }).join('')}</div>
+            <nav class="pr-tlv-rail" aria-label="Jump to year">
+                <div class="pr-tlv-rail-in">
+                    <span class="pr-tlv-thumb" aria-hidden="true"></span>
+                    ${years.map(g => `<button type="button" class="pr-tlv-yr" data-year="${esc(g.year)}" aria-label="Jump to ${esc(g.year)}">${yl(g.year)}</button>`).join('')}
+                </div>
+            </nav>
+        </div>`;
+}
+function prStickyOffset() {
+    const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
+    const bar = document.querySelector('.pr-filterbar');
+    return hh + (bar ? bar.offsetHeight : 0) + 6;
+}
+function prInitRail(root) {
+    const rail = root.querySelector('.pr-tlv-rail');
+    if (!rail) return;
+    const btns = [...rail.querySelectorAll('.pr-tlv-yr')];
+    const thumb = rail.querySelector('.pr-tlv-thumb');
+    let activeYear = null;
+    const setActive = y => {
+        if (!y || y === activeYear) return;
+        activeYear = y;
+        btns.forEach(b => {
+            const on = b.dataset.year === y;
+            b.classList.toggle('is-active', on);
+            if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        });
+        const b = btns.find(x => x.dataset.year === y);
+        if (b && thumb) { thumb.style.transform = `translateY(${b.offsetTop}px)`; thumb.style.height = `${b.offsetHeight}px`; thumb.style.opacity = '1'; }
+    };
+    const jump = (year, smooth) => {
+        const sec = root.querySelector(`.pr-tlv-year[data-year="${year}"]`);
+        if (!sec) return;
+        window.scrollTo({ top: sec.getBoundingClientRect().top + scrollY - prStickyOffset() + 2, behavior: smooth && !prReducedMotion() ? 'smooth' : 'auto' });
+        setActive(year);
+    };
+    let drag = null, suppressClick = false;
+    rail.addEventListener('pointerdown', e => { drag = { id: e.pointerId, y: e.clientY, moved: false }; });
+    rail.addEventListener('pointermove', e => {
+        if (!drag) return;
+        if (!drag.moved && Math.abs(e.clientY - drag.y) < 6) return;
+        if (!drag.moved) { drag.moved = true; try { rail.setPointerCapture(drag.id); } catch (_) {} rail.classList.add('is-dragging'); }
+        const vis = btns.filter(b => !b.hidden);
+        let best = null, bd = Infinity;
+        vis.forEach(b => { const r = b.getBoundingClientRect(); const dd = Math.abs(e.clientY - (r.top + r.height / 2)); if (dd < bd) { bd = dd; best = b; } });
+        if (best && best.dataset.year !== activeYear) { jump(best.dataset.year, false); try { navigator.vibrate && navigator.vibrate(3); } catch (_) {} }
+    });
+    const end = () => { if (!drag) return; if (drag.moved) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 60); } drag = null; rail.classList.remove('is-dragging'); };
+    rail.addEventListener('pointerup', end);
+    rail.addEventListener('pointercancel', end);
+    rail.addEventListener('click', e => {
+        const b = e.target.closest('.pr-tlv-yr');
+        if (!b || suppressClick) return;
+        jump(b.dataset.year, true);
+    });
+    const sync = () => {
+        if (!rail.isConnected) return;
+        const off = prStickyOffset() + 30;
+        let cur = null;
+        root.querySelectorAll('.pr-tlv-year:not([hidden])').forEach(sec => { if (sec.getBoundingClientRect().top <= off || !cur) cur = sec.dataset.year; });
+        setActive(cur);
+    };
+    root._prRailSync = () => { activeYear = null; sync(); };
+    root._prRailLight = sync;
+    if (!root._prRailScroll) {
+        root._prRailScroll = true;
+        let raf = 0;
+        window.addEventListener('scroll', () => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => { raf = 0; if (root.dataset.view === 'timeline' && root._prRailLight) root._prRailLight(); });
+        }, { passive: true });
+    }
+    requestAnimationFrame(sync);
+}
+let prTlvIO = null;
+function prRevealTimeline(root) {
+    const els = root.querySelectorAll('.pr-tlv-item, .pr-tlv-month');
+    if (prReducedMotion() || !('IntersectionObserver' in window)) { els.forEach(x => x.classList.add('in')); return; }
+    if (prTlvIO) prTlvIO.disconnect();
+    prTlvIO = new IntersectionObserver(entries => {
+        let k = 0;
+        entries.forEach(en => {
+            if (!en.isIntersecting) return;
+            en.target.style.setProperty('--d', `${Math.min(k++, 8) * 55}ms`);
+            en.target.classList.add('in');
+            prTlvIO.unobserve(en.target);
+        });
+    }, { rootMargin: '0px 0px -4% 0px' });
+    els.forEach(x => prTlvIO.observe(x));
 }
 
 // ─── Masonry gallery + tile → detail shared-element view (archive & media) ──
@@ -1823,6 +2037,20 @@ const PR_ICON_PATHS = {
     credit: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9z',
     stack: 'M22 16V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2zm-11-4 2.03 2.71L16 11l4 5H8l3-4zM2 6v14a2 2 0 0 0 2 2h14v-2H4V6H2z',
     check: 'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+    stream: 'M7.76 16.24A5.98 5.98 0 0 1 6 12c0-1.66.67-3.16 1.76-4.24l1.42 1.42A3.98 3.98 0 0 0 8 12c0 1.1.45 2.1 1.17 2.83l-1.41 1.41zm8.48 0A5.98 5.98 0 0 0 18 12c0-1.66-.67-3.16-1.76-4.24l-1.42 1.42A3.98 3.98 0 0 1 16 12c0 1.1-.45 2.1-1.17 2.83l1.41 1.41zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm8 2c0 2.21-.9 4.21-2.35 5.65l1.42 1.42A9.95 9.95 0 0 0 22 12c0-2.76-1.12-5.26-2.93-7.07l-1.42 1.42A7.96 7.96 0 0 1 20 12zM6.35 6.35 4.93 4.93A9.95 9.95 0 0 0 2 12c0 2.76 1.12 5.26 2.93 7.07l1.42-1.42A7.96 7.96 0 0 1 4 12c0-2.21.9-4.21 2.35-5.65z',
+    mic: 'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z',
+    layers: 'M11.99 18.54 4.62 12.81 3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z',
+    cam: 'M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z',
+    pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
+    volume: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z',
+    mute: 'M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a9 9 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z',
+    grid: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
+    timeline: 'M6 3h2v4.17a3 3 0 0 1 0 5.66V21H6v-8.17a3 3 0 0 1 0-5.66V3zm5 3h10v2H11V6zm0 4h7v2h-7v-2zm0 6h10v2H11v-2z',
+    bookmark: 'M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z',
+    note: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
+    event: 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z',
+    mail: 'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z',
+    spark: 'M12 2.5l2.35 6.9H21.6l-5.86 4.26 2.24 6.94L12 16.33 6.02 20.6l2.24-6.94L2.4 9.4h7.25z',
     youtube: 'M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z',
 };
 function prIcon(name, cls = '') {
@@ -2008,19 +2236,20 @@ function archiveDetail(it) {
         it.gallery ? `<a class="tl-action tl-action-tonal" href="${esc(it.gallery)}" target="_blank" rel="noopener noreferrer">${prIcon('stack')} ${esc(it.galleryText || 'Photo gallery · ReBe Loves')}</a>` : ''
     ].filter(Boolean).join('');
     const picCredits = [...new Set(pics.map(m => m.credit).filter(Boolean))];
+    const merged = Boolean(it.clip && (it.clip.audioTracks || []).length > 1 && it.audioItem && (it.audioItem.perspectives || []).length > 1);
     const info = `
         <p class="pr-d-over"><span class="pr-d-kind pr-badge-${it.kind}">${prIcon(it.kind)} ${esc(k.label)}</span><time${it.date ? ` datetime="${esc(it.date)}"` : ''}>${dateLong}</time></p>
         <h2 class="pr-d-title" id="pr-d-title">${esc(it.title)}</h2>
         ${it.meta ? `<p class="pr-d-meta">${esc(it.meta)}</p>` : ''}
         ${it.clip && it.clip.caption ? `<p class="pr-d-caption">${esc(it.clip.caption)}</p>` : ''}
-        ${it.clip ? videoAudioBarHtml(it.clip.audioTracks) : ''}
+        ${merged ? prMergedAudioHtml(it) : (it.clip ? videoAudioBarHtml(it.clip.audioTracks) : '')}
         ${it.note ? `<p class="pr-d-note">${esc(it.note)}</p>` : ''}
         ${it.status ? `<div class="tl-status"><span class="vault-tape-badge">${prIcon('sketch')} ${esc(it.status)}</span></div>` : ''}
         ${fullVideo}
         ${it.credit ? `<p class="tl-credit small muted">${prIcon('credit')} ${esc(it.credit)}</p>` : ''}
         ${picCredits.length ? `<p class="tl-credit small muted">${prIcon('credit')} Photos: ${picCredits.map(esc).join(', ')}</p>` : ''}
         ${links ? `<div class="tl-actions">${links}</div>` : ''}
-        ${tlAudioHtml(it.audioItem)}
+        ${tlAudioHtml(it.audioItem, { merged })}
         ${!photosInMedia && pics.length ? `<div class="pr-d-extra"><p class="pr-d-sub">${prIcon('photo')} Photos from this night</p>${prCarouselHtml(pics, `${it.title} photos`)}</div>` : ''}`;
     return { media, ar, backdrop, info, label: `${k.label}: ${it.title}` };
 }
@@ -2190,7 +2419,11 @@ function prOpenDetail(tile, content, opts = {}) {
         if (track) { track.scrollLeft = track.clientWidth * opts.startIndex; const car = track.closest('.pr-car'); if (car && car._prUpdate) car._prUpdate(); }
     }
     infoInner.querySelectorAll('.audio-card').forEach(initAudioCard);
+    delete body.dataset.initSyncVid;
+    body.querySelectorAll('audio.pr-ext-audio').forEach(a => { try { a.pause(); } catch (_) {} a.remove(); });
     if (content.media) initSyncedVideoBox(body);
+    prBindMergedAudio(el);
+    prClampNotes(infoInner);
     if (typeof opts.after === 'function') opts.after(el);
 
     if (!prDetail.pushed) {
@@ -2260,7 +2493,7 @@ function prCloseDetail(fromDragY = 0) {
         prSetInert(false);
         prDetail.open = false;
         prDetail.onSlide = null;
-        const btn = tile && tile.querySelector('.pr-tile-btn');
+        const btn = tile && (tile.matches('button') ? tile : tile.querySelector('.pr-tile-btn'));
         if (btn) btn.focus({ preventScroll: true });
     };
     if (prReducedMotion() || !sheet.animate) {
@@ -2351,6 +2584,151 @@ function prInitSwipeClose(el) {
     sheet.addEventListener('touchcancel', end, { passive: true });
 }
 
+
+// Café Negril-style shows: one segmented control drives both the clip and the recording.
+function prBindMergedAudio(root) {
+    const sw = root.querySelector('.pr-audio-switch');
+    if (!sw) return;
+    const card = root.querySelector('.pr-d-info .audio-card');
+    const stageVid = root.querySelector('.pr-d-stage video');
+    sw.addEventListener('click', e => {
+        const seg = e.target.closest('.pr-seg-btn');
+        if (seg) {
+            sw.querySelectorAll('.pr-seg-btn').forEach(b => { const on = b === seg; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+            const pb = card && card.querySelector(`.persp-pill[data-persp="${(window.CSS && CSS.escape) ? CSS.escape(seg.dataset.segId) : seg.dataset.segId}"]`);
+            if (pb && pb.getAttribute('aria-pressed') !== 'true') pb.click();
+            return;
+        }
+        const tg = e.target.closest('.pr-sync-proxy');
+        if (tg && card) {
+            const real = card.querySelector('.persp-video-toggle');
+            if (!real) return;
+            real.click();
+            tg.setAttribute('aria-pressed', real.getAttribute('aria-pressed') || 'false');
+            const wrap = card.querySelector('.audio-sync-video-wrap');
+            if (wrap && !wrap.hidden) wrap.scrollIntoView({ block: 'nearest', behavior: prReducedMotion() ? 'auto' : 'smooth' });
+        }
+    });
+    // If the player switches perspective on its own (e.g. a cue before the stream joins), follow it.
+    if (card && 'MutationObserver' in window) {
+        new MutationObserver(() => {
+            const on = card.querySelector('.persp-pill[aria-pressed="true"]');
+            const seg = on && sw.querySelector(`.pr-seg-btn[data-seg-id="${on.dataset.persp}"]`);
+            if (seg && seg.getAttribute('aria-pressed') !== 'true') seg.click();
+        }).observe(card, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+    }
+    // Playing the recording pauses the clip (and vice versa via initSyncedVideoBox).
+    const aud = card && card.querySelector('audio.audio-player-element');
+    if (aud && stageVid) aud.addEventListener('play', () => { if (!stageVid.paused) stageVid.pause(); });
+}
+
+// Long notes collapse to three lines with a More toggle.
+function prClampNotes(root) {
+    root.querySelectorAll('.pr-d-note, .tl-note, .pr-clampable').forEach(n => {
+        if (n.dataset.clamp || (n.textContent || '').trim().length < 170) return;
+        n.dataset.clamp = '1';
+        n.classList.add('pr-clamp');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pr-more';
+        b.setAttribute('aria-expanded', 'false');
+        b.innerHTML = `<span>More</span>${prIcon('chev')}`;
+        b.addEventListener('click', () => {
+            const open = !n.classList.contains('is-open');
+            n.classList.toggle('is-open', open);
+            b.setAttribute('aria-expanded', String(open));
+            b.querySelector('span').textContent = open ? 'Less' : 'More';
+        });
+        n.after(b);
+    });
+}
+
+// ─── Latest from John Polar (home + archive) ────────────────────────────────
+function prItemImage(it) {
+    if (it.clip && it.clip.poster) return it.clip.poster;
+    if (it.video) return it.poster || `https://i.ytimg.com/vi/${encodeURIComponent(it.video)}/hqdefault.jpg`;
+    if (it.pics && it.pics.length) return it.pics[0].thumb || it.pics[0].src;
+    return '';
+}
+function prDateShort(iso, withYear = false) {
+    const d = parseDate(iso);
+    return d ? `${MONTHS[d.getMonth()]} ${d.getDate()}${withYear ? `, ${d.getFullYear()}` : ''}` : '';
+}
+function renderLatest(data) {
+    const host = document.getElementById('pr-latest');
+    if (!host) return;
+    const compact = host.dataset.variant === 'compact';
+    const items = timelineItems(data).filter(it => it.date).sort((a, b) => b.date.localeCompare(a.date));
+    const cands = [
+        [items.find(it => it.kind === 'video' || it.video || it.clip), 'Latest video'],
+        [items.find(it => it.kind === 'show'), 'Latest show'],
+        [items.find(it => it.audioItem), 'Latest recording'],
+    ].filter(x => x[0]).sort((a, b) => b[0].date.localeCompare(a[0].date));
+    const picks = [];
+    cands.forEach(([it, label]) => { if (!picks.some(p => p.it === it)) picks.push({ it, label }); });
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const next = (data.shows || []).filter(s => s.date && parseDate(s.date) >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+
+    const card = ({ it, label }, i) => {
+        const img = prItemImage(it);
+        const hasVideo = Boolean(it.video || it.clip);
+        const lead = i === 0 && !compact;
+        return `
+        <button type="button" class="pr-lt-card pr-k-${it.kind}${lead ? ' is-lead' : ''}" data-lt="${i}" aria-label="${esc(`${label}: ${it.title}, ${prDateShort(it.date, true)}`)}">
+            <span class="pr-lt-media${img ? '' : ' is-wave'}">${img
+                ? `<img src="${esc(img)}" alt="" ${lead ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.classList.add('pr-img-failed')">`
+                : '<span class="pr-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>'}
+                ${hasVideo ? `<span class="pr-lt-play" aria-hidden="true">${prIcon('video')}</span>` : (it.audioItem ? `<span class="pr-lt-play is-audio" aria-hidden="true">${prIcon('audio')}</span>` : '')}
+            </span>
+            <span class="pr-lt-text">
+                <span class="pr-lt-kicker">${esc(compact ? label.replace(/^Latest /, '') : label)} · ${esc(prDateShort(it.date))}</span>
+                <span class="pr-lt-title">${esc(it.title)}</span>
+                ${it.meta ? `<span class="pr-lt-meta">${esc(it.meta)}</span>` : ''}
+            </span>
+        </button>`;
+    };
+    host.innerHTML = `
+        <div class="pr-latest${compact ? ' is-compact' : ''}" data-reveal>
+            <div class="pr-lt-head">
+                <h2 class="pr-lt-eyebrow">${prIcon('spark')} Latest from John Polar</h2>
+                ${compact ? '' : '<a class="pr-lt-all" href="archive.html">Archive ' + prIcon('next') + '</a>'}
+            </div>
+            <div class="pr-lt-grid">${picks.map(card).join('')}</div>
+            ${next ? `<a class="pr-lt-next" href="${esc(next.link || 'index.html#catch-us-live')}">
+                <span class="pr-lt-next-ic">${prIcon('event')}</span>
+                <span class="pr-lt-next-tx"><b>Next show · ${esc(prDateShort(next.date, true))}</b><span>${esc(next.title)} · ${esc(next.venue || '')}</span></span>
+            </a>` : ''}
+            <div class="pr-lt-actions">
+                <a class="pr-btn pr-btn-filled" href="john.html#live-archives">${prIcon('audio')}<span>Listen</span></a>
+                <a class="pr-btn pr-btn-tonal" href="https://youtube.com/@thejohnpolar" target="_blank" rel="noopener noreferrer">${prIcon('youtube')}<span>Watch</span></a>
+                <a class="pr-btn pr-btn-tonal" href="epk.html" aria-label="Booking and press kit">${prIcon('mail')}<span>Book</span></a>
+            </div>
+        </div>`;
+    host.addEventListener('click', e => {
+        const c = e.target.closest('.pr-lt-card');
+        if (!c) return;
+        const pick = picks[Number(c.dataset.lt)];
+        if (pick) prOpenDetail(c, archiveDetail(pick.it));
+    });
+}
+
+// ─── Ripple + press feedback on every button in the system ──────────────────
+document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.pr-seg-btn, .pr-seg-toggle, .pr-btn, .tl-action, .ig-load, .pr-tool, .pr-chip, .marker-pill, .pr-lt-card, .pr-more, .tl-full-video a, .setlist-filter-btn, .pr-tlv-yr');
+    if (!b || prReducedMotion() || !b.animate) return;
+    const r = b.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 2.2;
+    const wrap = document.createElement('span');
+    wrap.className = 'pr-ripple-wrap';
+    const dot = document.createElement('span');
+    dot.className = 'pr-ripple';
+    dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+    wrap.appendChild(dot);
+    b.appendChild(wrap);
+    dot.animate([{ transform: 'scale(0)', opacity: 0.3 }, { transform: 'scale(1)', opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => wrap.remove();
+}, { passive: true });
+
 // Filter bar (shared): one compact row of M3 filter chips + icon tools.
 function prChipHtml(key, label, count, pressed, icon) {
     return `<button type="button" class="pr-chip" data-filter="${esc(key)}" aria-pressed="${pressed}">${prIcon('check', 'pr-chip-check')}${prIcon(icon, 'pr-chip-icon')}<span class="pr-chip-label">${esc(label)}</span>${count !== '' ? `<span class="pr-chip-count">${count}</span>` : ''}</button>`;
@@ -2393,6 +2771,7 @@ async function loadData() {
         renderAudio(data.audio);
         renderMedia(data.media);
         renderTimeline(data);
+        renderLatest(data);
         setupLightbox();
     } catch (e) {
         console.warn('Could not load data:', e);
